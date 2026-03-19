@@ -1,0 +1,15 @@
+commands:
+  install: npm install
+  build: npm run build
+  test: npx vitest run --reporter=verbose
+  lint: npm run lint
+  typecheck: npx tsc --noEmit
+  dev: npm run dev -- -p 3000
+
+services:
+  web:
+    start: npm run dev -- -p 3000 &
+    stop: lsof -ti :3000 | xargs kill -9 2>/dev/null || true
+    healthcheck: curl -sf http://localhost:3000 || false
+    port: 3000
+    depends_on: []
