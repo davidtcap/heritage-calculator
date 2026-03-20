@@ -1,0 +1,118 @@
+{
+  "milestone": "foundation",
+  "round": 1,
+  "status": "pass",
+  "validatorsRun": {
+    "test": { "passed": true, "command": "npx vitest run --reporter=verbose", "exitCode": 0, "detail": "104 tests passed across 10 test files in 2.50s" },
+    "typecheck": { "passed": true, "command": "npx tsc --noEmit", "exitCode": 0 },
+    "lint": { "passed": true, "command": "npm run lint", "exitCode": 0 }
+  },
+  "reviewsSummary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "failedFeatures": []
+  },
+  "blockingIssues": [],
+  "nonBlockingIssues": [
+    {
+      "featureId": "project-setup",
+      "severity": "non_blocking",
+      "description": "@custom-variant in globals.css was modified from shadcn default (&:is(.dark *)) to (&:where(.dark, .dark *)). Reasonable improvement but deviates from default."
+    },
+    {
+      "featureId": "project-setup",
+      "severity": "non_blocking",
+      "description": "turbopack.root configuration in next.config.ts using path.resolve(__dirname) is unusual but harmless."
+    },
+    {
+      "featureId": "app-layout-theme",
+      "severity": "non_blocking",
+      "description": "ThemeToggle only cycles between dark/light — once toggled, user loses 'system' mode with no way to restore it. Acceptable per spec but limits UX."
+    },
+    {
+      "featureId": "app-layout-theme",
+      "severity": "non_blocking",
+      "description": "Landing page CTA buttons use raw Tailwind classes instead of shadcn Button component — a necessary trade-off since Button has 'use client' and landing page is a Server Component."
+    },
+    {
+      "featureId": "app-layout-theme",
+      "severity": "non_blocking",
+      "description": "AppSidebar includes auth-related UI (logout, email, useAuth hook), creating tight coupling between layout and auth features."
+    },
+    {
+      "featureId": "mock-auth",
+      "severity": "non_blocking",
+      "description": "No redirect-away logic for authenticated users visiting /login or /signup. Logged-in users can access auth pages."
+    },
+    {
+      "featureId": "mock-auth",
+      "severity": "non_blocking",
+      "description": "Unnecessary 'use client' directive on auth.ts — it's a pure utility module with no React hooks."
+    },
+    {
+      "featureId": "mock-auth",
+      "severity": "non_blocking",
+      "description": "Minor trim asymmetry: signup duplicate check uses email.toLowerCase() without trim(), but stores with .toLowerCase().trim(). Practically unreachable due to email regex but a code smell."
+    },
+    {
+      "featureId": "mock-auth",
+      "severity": "non_blocking",
+      "description": "isLoggingOut flag in AuthProvider is never reset to false — works due to component unmount/remount lifecycle but fragile if component tree is restructured."
+    },
+    {
+      "featureId": "data-persistence-layer",
+      "severity": "non_blocking",
+      "description": "readScenarios() uses unchecked cast `parsed as Scenario[]`. Malformed objects in localStorage could pass through as valid Scenarios."
+    },
+    {
+      "featureId": "data-persistence-layer",
+      "severity": "non_blocking",
+      "description": "getScenarios() uses in-place Array.sort() instead of immutable .toSorted() or spread-then-sort."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "library",
+      "description": "Fixed architecture.md to reflect actual filename: local-storage-adapter.ts instead of localStorage.ts. Also added note about types exported from types.ts.",
+      "sourceFeature": "data-persistence-layer"
+    }
+  ],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "skills",
+      "suggestion": "Update setup-worker skill (SKILL.md step 7) to replace 'darkMode: class in Tailwind config' with '@custom-variant dark in globals.css' for Tailwind CSS v4. Also update step 4 to reference 'field' and 'sonner' instead of deprecated 'form' and 'toast' shadcn components.",
+      "evidence": "Feature project-setup worker deviated from skill instructions because Tailwind v4 and shadcn v4 have different APIs. Worker's skillFeedback confirms deviations in both steps.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add note under Coding Conventions: 'shadcn/ui v4 Button component has use client directive and cannot be used in Server Components. For server-rendered pages (e.g., landing page), use raw Tailwind classes matching button variant styles.'",
+      "evidence": "Feature app-layout-theme discovered this limitation and used raw Tailwind classes for landing page CTAs. Worker noted it in skillFeedback.suggestedChanges.",
+      "isSystemic": false
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add note clarifying localStorage key namespacing: 'Auth module uses heritage-calculator-users and heritage-calculator-session keys directly (outside StorageAdapter). Storage module uses heritage-calculator-scenarios and heritage-calculator-active-scenario. Theme uses heritage-calculator-theme. All localStorage keys should use the heritage-calculator- prefix.'",
+      "evidence": "Features mock-auth and data-persistence-layer both independently established localStorage key patterns. Auth uses direct localStorage (not StorageAdapter), which is a reasonable design choice but undocumented. Multiple reviewers flagged the missing key documentation.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add note under Technology Stack: 'The protected layout nesting order is: AuthProvider > RouteGuard > SidebarProvider > AppSidebar > SidebarInset. Future features modifying the protected layout must preserve this ordering.'",
+      "evidence": "Feature app-layout-theme established this pattern in src/app/(protected)/layout.tsx. The specific nesting order is critical for correct behavior but only visible in source code.",
+      "isSystemic": false
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "features.json still references 'form' and 'toast' in project-setup description instead of 'field' and 'sonner'",
+      "reason": "features.json is a planning artifact, not a shared state document workers consult during implementation. AGENTS.md already has the correct guidance. Updating features.json retroactively would cause unnecessary churn."
+    },
+    {
+      "observation": "Setup-worker skill note about skipping scaffolding if project already exists",
+      "reason": "This is too situational — the multi-session scenario was specific to this project's history and wouldn't apply to fresh projects. The skill's idempotency is better handled by worker judgment."
+    }
+  ],
+  "previousRound": null
+}

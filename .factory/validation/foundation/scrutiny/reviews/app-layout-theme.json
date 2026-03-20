@@ -1,0 +1,45 @@
+{
+  "featureId": "app-layout-theme",
+  "reviewedAt": "2026-03-20T03:15:00.000Z",
+  "commitId": "dd5f23b",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Solid implementation of the app layout shell. All 13 expectedBehaviors are covered: landing page with CTAs (no sidebar), authenticated layout with sidebar and three nav links, Heritage Calculator branding, active link highlighting, mobile-responsive hamburger drawer that closes on nav click, dark/light toggle with localStorage persistence, system preference detection on first visit, FOUC prevention via inline script, and 404 page. The code follows shadcn/ui v4 patterns, uses proper Tailwind dark: variants, and includes 29 comprehensive tests. The ThemeProvider is well-architected with clean separation between theme state, system preference detection, and DOM class manipulation. The inline head script correctly handles all three theme states (dark/light/system-with-matchMedia-fallback).",
+    "issues": [
+      {
+        "file": "src/components/layout/ThemeToggle.tsx",
+        "line": 11,
+        "severity": "non_blocking",
+        "description": "ThemeToggle only cycles between 'dark' and 'light' — once toggled, the user loses 'system' mode with no way to restore it from the UI. The feature description only requires dark/light toggle, so this is acceptable, but worth noting if a 'system' option is desired later."
+      },
+      {
+        "file": "src/app/page.tsx",
+        "line": 68,
+        "severity": "non_blocking",
+        "description": "Landing page CTA buttons use raw Tailwind classes that replicate shadcn/ui button styles instead of using the Button component. This is a deliberate trade-off because the landing page is a Server Component and shadcn/ui v4 Button has 'use client'. The Tailwind classes closely match the button variants but won't automatically sync with future shadcn/ui theme changes. Worker correctly noted this in skillFeedback."
+      },
+      {
+        "file": "src/components/layout/AppSidebar.tsx",
+        "line": 52,
+        "severity": "non_blocking",
+        "description": "AppSidebar includes auth-related UI (logout button, email display, useAuth hook) that extends beyond the pure 'layout shell' scope described in this feature. This is a natural integration point with the auth feature (committed separately) and doesn't cause issues, but the auth coupling means the sidebar can't render without AuthProvider."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "shadcn/ui v4 Button component has 'use client' directive and cannot be used in Server Components. Workers must use raw Tailwind classes to replicate button styles in Server Components (like the landing page). This limitation is not documented in AGENTS.md but was discovered and noted in skillFeedback.",
+      "evidence": "src/app/page.tsx:68-77 uses inline Tailwind classes for CTA links instead of Button/buttonVariants. Worker's skillFeedback.suggestedChanges: 'Consider noting that buttonVariants from shadcn/ui v4 with base-ui cannot be used in Server Components since the button.tsx has use client directive'"
+    },
+    {
+      "area": "conventions",
+      "observation": "The protected layout at (protected)/layout.tsx establishes a pattern where AuthProvider and RouteGuard must wrap SidebarProvider for all authenticated pages. This layout composition pattern is implicitly shown in architecture.md but the specific nesting order (AuthProvider > RouteGuard > SidebarProvider > AppSidebar) is not documented.",
+      "evidence": "src/app/(protected)/layout.tsx wraps children in AuthProvider > RouteGuard > SidebarProvider > AppSidebar > SidebarInset"
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Feature passes review. The implementation fully covers all 13 expectedBehaviors with clean, well-tested code. ThemeProvider with localStorage persistence and system preference detection is properly implemented with FOUC prevention. The sidebar uses shadcn/ui components correctly with active state highlighting and mobile responsiveness. Landing page is properly isolated from the authenticated shell. 29 tests provide good coverage of theme state management, sidebar rendering, landing page content, and 404 page. Three non-blocking issues noted: ThemeToggle loses system preference on toggle (acceptable per spec), CTA buttons use raw Tailwind instead of Button component (justified Server Component trade-off), and sidebar has auth coupling (natural integration). Two shared state observations for documenting the Server Component/Button limitation and the protected layout nesting pattern."
+}

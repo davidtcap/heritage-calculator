@@ -1,0 +1,51 @@
+{
+  "featureId": "mock-auth",
+  "reviewedAt": "2026-03-20T03:25:00.000Z",
+  "commitId": "a011f1e",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Solid implementation that fully covers all feature requirements. The auth module is well-structured with clean separation: pure utility functions in auth.ts, React context in AuthProvider.tsx, typed interfaces in types.ts, barrel export in index.ts. Forms use shadcn/ui components with proper accessibility attributes (aria-invalid, aria-describedby, role=alert). Login uses generic 'Invalid email or password' error for wrong credentials — no credential enumeration leak. Case-insensitive email handling with lowercase normalization on storage. RouteGuard properly redirects unauthenticated users with an isLoggingOut flag to prevent redirect races during logout. 73 tests passing with comprehensive coverage of all validation rules, success/error paths, and edge cases (corrupt localStorage, case-insensitive duplicates). Dark mode supported through shadcn/ui component theming.",
+    "issues": [
+      {
+        "file": "src/app/(auth)/layout.tsx",
+        "line": 1,
+        "severity": "non_blocking",
+        "description": "Authenticated users can access /login and /signup even when already logged in. There's no redirect-away logic for authenticated users visiting auth pages. A logged-in user navigating to /signup could create a confusing experience. The feature description doesn't explicitly require this, but it's a common UX expectation."
+      },
+      {
+        "file": "src/lib/auth/auth.ts",
+        "line": 1,
+        "severity": "non_blocking",
+        "description": "The 'use client' directive on auth.ts is technically unnecessary — this is a pure utility module with no React hooks. The typeof window === 'undefined' guards already handle SSR correctly. The directive doesn't cause harm but adds confusion about whether this is a React module. Minor style point."
+      },
+      {
+        "file": "src/lib/auth/auth.ts",
+        "line": 85,
+        "severity": "non_blocking",
+        "description": "In signup(), email is trimmed via email.toLowerCase().trim() when storing, but the duplicate check on line 82 uses email.toLowerCase() without trim(). If a user types ' user@example.com ' (with spaces), the duplicate check compares untrimmed input against trimmed stored emails, potentially missing a duplicate. The validateEmail regex would reject leading/trailing spaces, so this is practically unreachable, but the asymmetry is a minor code smell."
+      },
+      {
+        "file": "src/lib/auth/AuthProvider.tsx",
+        "line": 34,
+        "severity": "non_blocking",
+        "description": "isLoggingOut is set to true but never reset to false. This works correctly because the AuthProvider unmounts when navigating away from the protected layout, so a fresh instance is created on the next visit. However, if the component tree were ever restructured to share AuthProvider across auth and protected routes, this would become a bug. Worth a comment."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "The auth module uses direct localStorage access (heritage-calculator-users, heritage-calculator-session keys) rather than the StorageAdapter interface in src/lib/storage/. This is a reasonable design choice since auth is a separate concern from scenario data persistence, and the feature description explicitly says 'using localStorage'. However, AGENTS.md doesn't document this distinction — it would help future workers understand that auth has its own storage pattern separate from the StorageAdapter abstraction.",
+      "evidence": "src/lib/auth/auth.ts uses localStorage directly with USERS_KEY and SESSION_KEY constants, while src/lib/storage/ defines a StorageAdapter interface for scenario data. AGENTS.md mentions 'All data persistence in src/lib/storage/ — abstracted interface for future Supabase swap' without clarifying that auth is exempt."
+    },
+    {
+      "area": "conventions",
+      "observation": "The auth module's localStorage key naming convention (heritage-calculator-users, heritage-calculator-session) is established but not documented in AGENTS.md. Future features that interact with localStorage should follow this namespacing pattern.",
+      "evidence": "src/lib/auth/auth.ts lines 4-5: const USERS_KEY = 'heritage-calculator-users'; const SESSION_KEY = 'heritage-calculator-session'"
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "The mock-auth feature is well-implemented and passes review. All 12 expectedBehaviors are covered: signup/login forms with full validation, generic error messages for wrong credentials, cross-links between forms, protected route guards, session persistence across refresh, logout with redirect, user email in sidebar, and dark mode support. Code quality is high with proper TypeScript types, accessibility attributes, React context for state management, and comprehensive test coverage (41 new tests across 4 test files). Four non-blocking issues noted: no redirect-away for authenticated users on auth pages, unnecessary 'use client' on utility module, minor trim asymmetry in duplicate check, and undocumented isLoggingOut lifecycle. Two shared state observations about localStorage usage conventions that could be documented in AGENTS.md."
+}

@@ -34,8 +34,8 @@ src/
 │   │   ├── projection.ts   # Year-by-year wealth projection
 │   │   └── types.ts        # Engine types
 │   ├── storage/            # Data persistence abstraction
-│   │   ├── types.ts        # Storage interface
-│   │   └── localStorage.ts # localStorage implementation
+│   │   ├── types.ts        # Storage interface (Scenario, Recipient, StorageAdapter)
+│   │   └── local-storage-adapter.ts # localStorage implementation
 │   └── auth/               # Mock auth utilities
 └── hooks/                  # Custom React hooks
 ```

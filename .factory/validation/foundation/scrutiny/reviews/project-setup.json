@@ -1,0 +1,49 @@
+{
+  "featureId": "project-setup",
+  "reviewedAt": "2026-03-20T03:10:00.000Z",
+  "commitId": "88c3ea1",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The project scaffolding is solid. Next.js 16 with App Router, TypeScript strict mode, Tailwind CSS v4, and shadcn/ui v4 are all correctly configured. All 15 shadcn/ui components are installed (button, card, input, label, select, dialog, alert, sidebar, sheet, separator, dropdown-menu, field, skeleton, sonner, tooltip). Nivo and d3-shape dependencies are present. Vitest is properly configured with jsdom, React Testing Library, @testing-library/jest-dom, and the @ path alias. The directory structure matches the architecture spec. The worker correctly adapted to shadcn/ui v4 changes (sonner instead of toast, field instead of form) and Tailwind CSS v4's @custom-variant approach instead of the deprecated darkMode config key. Dark mode CSS variables for both light and dark themes are comprehensive. The 3 smoke tests adequately verify the test infrastructure, path alias resolution, and the cn utility. All verification commands passed (build, lint, typecheck, vitest, dev server).",
+    "issues": [
+      {
+        "file": "src/app/globals.css",
+        "line": 5,
+        "severity": "non_blocking",
+        "description": "The @custom-variant was changed from `(&:is(.dark *))` (shadcn default) to `(&:where(.dark, .dark *))`. The :where() version has zero specificity which is correct for Tailwind, and adding `.dark` (not just `.dark *`) ensures dark styles apply to the root element itself. This is a reasonable improvement but deviates from the shadcn default output."
+      },
+      {
+        "file": "next.config.ts",
+        "line": 5,
+        "severity": "non_blocking",
+        "description": "The turbopack.root configuration using path.resolve(__dirname) was added. While this works, it's unusual for a standard Next.js setup and may have been added to resolve a specific issue during scaffolding. No harm, but worth noting if it causes issues later."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The setup-worker skill (SKILL.md step 7) instructs workers to set `darkMode: 'class'` in Tailwind config, but Tailwind CSS v4 uses `@custom-variant dark` in CSS instead of a config key. The worker correctly deviated from this instruction. The skill should be updated to reflect the Tailwind v4 approach.",
+      "evidence": "SKILL.md step 7 says 'Configure dark mode in Tailwind: Ensure darkMode: class is set in the Tailwind config.' but actual implementation uses @custom-variant dark in src/app/globals.css:5. Worker noted this in skillFeedback.suggestedChanges."
+    },
+    {
+      "area": "skills",
+      "observation": "The setup-worker skill (SKILL.md step 4) references 'form' and 'toast' shadcn components, but shadcn/ui v4 has replaced these with 'field' and 'sonner'. The worker correctly used the v4 equivalents and flagged this in skillFeedback.",
+      "evidence": "SKILL.md step 4: 'npx shadcn@latest add ... form toast'. Worker installed field and sonner instead. handoff.skillFeedback.deviations confirms this was due to shadcn v4 deprecation."
+    },
+    {
+      "area": "conventions",
+      "observation": "AGENTS.md already correctly documents the shadcn v4 component names (sonner, field) and the Tailwind v4 dark mode approach. No gap here — the AGENTS.md was updated to reflect reality. However, the features.json still references 'form' and 'toast' in the feature description, which could confuse future workers reading feature specs.",
+      "evidence": "features.json project-setup description says '...dropdown-menu, form, toast' but AGENTS.md says 'Use sonner (not toast) for toast notifications' and 'Use field (not form) for form fields'."
+    },
+    {
+      "area": "skills",
+      "observation": "The setup-worker skill step 2 suggests creating a temp directory and copying files, but the worker likely found a simpler approach since the create-next-app was already done in a prior session (session 817da8e5). The skill could note that if the project already exists, the scaffolding step can be skipped.",
+      "evidence": "Feature has two workerSessionIds, suggesting the first attempt (817da8e5) may have partially completed before the second session (6665f85a) finished the work."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Project scaffolding feature passes review. All required dependencies are installed, shadcn/ui components are present (15 total with correct v4 equivalents), Vitest is properly configured, the directory structure matches the architecture spec, and all validation commands succeeded. The worker made appropriate adaptations for Tailwind CSS v4 and shadcn/ui v4 changes. Two non-blocking observations: the @custom-variant modification in globals.css and the turbopack.root config in next.config.ts. Main shared state gap is the setup-worker skill still referencing deprecated Tailwind v3 and shadcn v3 patterns."
+}
