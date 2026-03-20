@@ -8,10 +8,11 @@
  */
 
 import type { Scenario } from '@/lib/storage/types'
-import type { ProjectionYearData } from '@/lib/engine/types'
+import type { ProjectionYearData, MonteCarloParams, YearPercentiles } from '@/lib/engine/types'
 import type { EstateTaxYearData } from '@/components/charts/EstateTaxAreaChart'
 import type { TaxBracketData } from '@/components/charts/TaxBracketBarChart'
 import { projectWealth } from '@/lib/engine/projection'
+import { runMonteCarloSimulation } from '@/lib/engine/montecarlo'
 import {
   calculateEstateTax,
   calculateIncomeTax,
@@ -23,6 +24,11 @@ export interface DashboardChartData {
   noGiftProjection: ProjectionYearData[]
   estateTaxData: EstateTaxYearData[]
   taxBracketData: TaxBracketData[]
+  startYear: number
+}
+
+export interface MonteCarloChartData {
+  percentiles: YearPercentiles[]
   startYear: number
 }
 
@@ -162,5 +168,89 @@ export function computeDashboardChartData(scenario: Scenario): DashboardChartDat
     estateTaxData,
     taxBracketData,
     startYear: currentYear,
+  }
+}
+
+/**
+ * Default per-asset-class volatility assumptions.
+ * Used when the scenario only has a single volatility parameter.
+ */
+const DEFAULT_ASSET_VOLATILITY = {
+  stocks: 0.18, // 18% annual std dev
+  bonds: 0.06, // 6%
+  cash: 0.01, // 1%
+}
+
+/**
+ * Default per-asset-class expected return assumptions.
+ */
+const DEFAULT_ASSET_RETURNS = {
+  stocks: 0.10, // 10%
+  bonds: 0.05, // 5%
+  cash: 0.02, // 2%
+}
+
+/**
+ * Compute Monte Carlo simulation data from a scenario.
+ *
+ * Returns percentile data for the fan chart. The computation is synchronous
+ * but fast enough for 1000 simulations × 30 years (< 2s).
+ */
+export function computeMonteCarloChartData(
+  scenario: Scenario
+): MonteCarloChartData {
+  const { donor, recipients, giftingStrategy, simulationParams } = scenario
+  const years = giftingStrategy.endYear - giftingStrategy.startYear + 1
+  const projectionYears = Math.max(years, 1)
+
+  // Allocation as decimals (0–1)
+  const allocation = {
+    stocks: donor.portfolioAllocation.stocks / 100,
+    bonds: donor.portfolioAllocation.bonds / 100,
+    cash: donor.portfolioAllocation.cash / 100,
+  }
+
+  // Scale default per-asset volatility by the scenario's volatility parameter.
+  // The scenario stores a single volatility % (e.g. 15 for 15%).
+  // We scale each asset class's default volatility proportionally.
+  const volScale = (simulationParams.volatility / 100) / DEFAULT_ASSET_VOLATILITY.stocks
+  const volatility = {
+    stocks: DEFAULT_ASSET_VOLATILITY.stocks * volScale,
+    bonds: DEFAULT_ASSET_VOLATILITY.bonds * volScale,
+    cash: DEFAULT_ASSET_VOLATILITY.cash * volScale,
+  }
+
+  // Scale expected returns by the scenario's expected return vs default stocks return
+  const retScale = (donor.expectedReturn / 100) / DEFAULT_ASSET_RETURNS.stocks
+  const expectedReturns = {
+    stocks: DEFAULT_ASSET_RETURNS.stocks * retScale,
+    bonds: DEFAULT_ASSET_RETURNS.bonds * retScale,
+    cash: DEFAULT_ASSET_RETURNS.cash * retScale,
+  }
+
+  const inflationRate = simulationParams.inflationRate / 100
+
+  // Total annual gifts across all recipients
+  const totalAnnualGifts = recipients.reduce(
+    (sum, r) => sum + r.annualGiftAmount,
+    0
+  )
+
+  const params: MonteCarloParams = {
+    initialPortfolioValue: donor.netWorth,
+    allocation,
+    expectedReturns,
+    volatility,
+    inflationRate,
+    annualGiftAmount: totalAnnualGifts,
+    years: projectionYears,
+    numSimulations: simulationParams.numSimulations,
+  }
+
+  const result = runMonteCarloSimulation(params)
+
+  return {
+    percentiles: result.percentiles,
+    startYear: new Date().getFullYear(),
   }
 }

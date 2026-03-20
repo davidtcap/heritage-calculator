@@ -1,14 +1,16 @@
 'use client'
 
-import { useSyncExternalStore, useMemo, useEffect, useCallback } from 'react'
+import { useSyncExternalStore, useMemo, useEffect, useCallback, useState } from 'react'
 import { LocalStorageAdapter } from '@/lib/storage'
 import type { Scenario } from '@/lib/storage/types'
+import type { YearPercentiles } from '@/lib/engine/types'
 import {
   ScenarioSelector,
   DashboardCards,
   EmptyDashboard,
   computeDashboardMetrics,
   computeDashboardChartData,
+  computeMonteCarloChartData,
 } from '@/components/dashboard'
 import type { DashboardMetrics } from '@/components/dashboard'
 import type { DashboardChartData } from '@/components/dashboard'
@@ -16,6 +18,7 @@ import {
   WealthProjectionChart,
   EstateTaxAreaChart,
   TaxBracketBarChart,
+  MonteCarloFanChart,
 } from '@/components/charts'
 import { useTheme } from '@/components/layout/ThemeProvider'
 import {
@@ -155,6 +158,38 @@ export default function DashboardPage() {
     [activeScenario]
   )
 
+  // Monte Carlo simulation state — runs asynchronously to show loading spinner
+  const [mcPercentiles, setMcPercentiles] = useState<YearPercentiles[] | null>(null)
+  const [mcStartYear, setMcStartYear] = useState<number>(new Date().getFullYear())
+  const [mcLoading, setMcLoading] = useState(false)
+
+  useEffect(() => {
+    if (!activeScenario) {
+      setMcPercentiles(null)
+      setMcLoading(false)
+      return
+    }
+
+    setMcLoading(true)
+    setMcPercentiles(null)
+
+    // Use setTimeout to let the loading spinner render before blocking computation
+    const timer = setTimeout(() => {
+      try {
+        const mcData = computeMonteCarloChartData(activeScenario)
+        setMcPercentiles(mcData.percentiles)
+        setMcStartYear(mcData.startYear)
+      } catch {
+        // If simulation fails, just show empty state
+        setMcPercentiles(null)
+      } finally {
+        setMcLoading(false)
+      }
+    }, 50)
+
+    return () => clearTimeout(timer)
+  }, [activeScenario])
+
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === 'dark'
 
@@ -238,6 +273,20 @@ export default function DashboardPage() {
             <TaxBracketBarChart
               data={chartData?.taxBracketData ?? null}
               isDark={isDark}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Monte Carlo Simulation</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <MonteCarloFanChart
+              percentiles={mcPercentiles}
+              startYear={mcStartYear}
+              isDark={isDark}
+              isLoading={mcLoading}
             />
           </CardContent>
         </Card>
