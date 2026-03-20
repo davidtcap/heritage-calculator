@@ -7,6 +7,7 @@
  */
 
 import type { Scenario } from '@/lib/storage/types'
+import type { ProjectionYearData } from '@/lib/engine/types'
 import {
   calculateEstateTax,
   calculateCapitalGains,
@@ -110,6 +111,110 @@ export function computeDashboardMetrics(scenario: Scenario): DashboardMetrics {
   const taxSavingsFromGifting = Math.max(0, estateTaxSaved - totalCapitalGainsCost)
 
   // (4) Optimal Annual Gift Amount = annual exclusion × recipient count
+  const optimalAnnualGiftAmount = annualExclusion * recipients.length
+
+  return {
+    currentEstateValue,
+    projectedEstateTax,
+    taxSavingsFromGifting,
+    optimalAnnualGiftAmount,
+    lifetimeExemptionUsed,
+    remainingExemption,
+  }
+}
+
+/**
+ * Compute dashboard metrics at a specific projection year using pre-computed
+ * projection data (gift and no-gift strategies).
+ *
+ * The yearIndex is 0-based relative to the projection start:
+ *   - yearIndex 0 = initial state (current year)
+ *   - yearIndex N = N years into the projection
+ *
+ * Returns metrics reflecting the estate value, estate tax, and tax savings
+ * at the selected year in the projection.
+ */
+export function computeDashboardMetricsAtYear(
+  scenario: Scenario,
+  giftProjection: ProjectionYearData[],
+  noGiftProjection: ProjectionYearData[],
+  yearIndex: number
+): DashboardMetrics {
+  const { donor, recipients, giftingStrategy } = scenario
+
+  // Clamp yearIndex to valid range
+  const maxIdx = Math.min(giftProjection.length - 1, noGiftProjection.length - 1)
+  const idx = Math.max(0, Math.min(yearIndex, maxIdx))
+
+  // Estate value at the selected year (no-gift strategy shows full estate)
+  const currentEstateValue = Math.round(noGiftProjection[idx].nominalValue)
+
+  // Effective exemption based on filing status
+  const baseExemption = giftingStrategy.lifetimeExemption
+  const effectiveExemption =
+    donor.filingStatus === 'married' ? baseExemption * 2 : baseExemption
+  const annualExclusion = giftingStrategy.annualExclusion
+
+  // Lifetime exemption used up to selected year
+  const taxableGiftsPerYear = recipients.reduce((sum, r) => {
+    return sum + Math.max(0, r.annualGiftAmount - annualExclusion)
+  }, 0)
+  const yearsOfGifting = idx // years elapsed = yearIndex (0-based)
+  const lifetimeExemptionUsed = Math.min(
+    taxableGiftsPerYear * yearsOfGifting,
+    effectiveExemption
+  )
+  const remainingExemption = effectiveExemption - lifetimeExemptionUsed
+
+  // Projected estate tax at selected year (no-gift scenario)
+  const noGiftEstateTax = calculateEstateTax({
+    grossEstate: noGiftProjection[idx].nominalValue,
+    lifetimeExemption: baseExemption,
+    filingStatus: donor.filingStatus,
+    brackets: DEFAULT_ESTATE_TAX_BRACKETS,
+  })
+  const projectedEstateTax = noGiftEstateTax.totalTax
+
+  // Estate tax WITH gifting at selected year
+  const withGiftEstateTax = calculateEstateTax({
+    grossEstate: giftProjection[idx].nominalValue,
+    lifetimeExemption: Math.max(
+      0,
+      baseExemption -
+        lifetimeExemptionUsed /
+          (donor.filingStatus === 'married' ? 2 : 1)
+    ),
+    filingStatus: donor.filingStatus,
+    brackets: DEFAULT_ESTATE_TAX_BRACKETS,
+  })
+
+  const estateTaxSaved = noGiftEstateTax.totalTax - withGiftEstateTax.totalTax
+
+  // Carryover basis capital gains cost up to selected year
+  const appreciationRatio =
+    donor.netWorth > 0
+      ? Math.max(0, (donor.netWorth - donor.costBasis) / donor.netWorth)
+      : 0
+
+  let totalCapitalGainsCost = 0
+  if (recipients.length > 0 && appreciationRatio > 0) {
+    for (const recipient of recipients) {
+      const totalGiftToRecipient = recipient.annualGiftAmount * yearsOfGifting
+      const giftAppreciation = totalGiftToRecipient * appreciationRatio
+      const costBasisOfGift = totalGiftToRecipient - giftAppreciation
+
+      const cgResult = calculateCapitalGains({
+        costBasis: costBasisOfGift,
+        currentValue: totalGiftToRecipient,
+        recipientIncome: recipient.annualIncome,
+        filingStatus: recipient.filingStatus,
+        isInherited: false,
+      })
+      totalCapitalGainsCost += cgResult.totalTax
+    }
+  }
+
+  const taxSavingsFromGifting = Math.max(0, estateTaxSaved - totalCapitalGainsCost)
   const optimalAnnualGiftAmount = annualExclusion * recipients.length
 
   return {

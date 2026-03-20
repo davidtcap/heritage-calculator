@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { PlusCircleIcon } from 'lucide-react'
 
@@ -15,9 +14,12 @@ export function EmptyDashboard() {
           Create your first scenario to see estate planning metrics, tax projections,
           and gifting strategies on your dashboard.
         </p>
-        <Button className="mt-6" render={<Link href="/scenario-builder" />}>
+        <Link
+          href="/scenario-builder"
+          className="mt-6 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
+        >
           Create a Scenario
-        </Button>
+        </Link>
       </CardContent>
     </Card>
   )

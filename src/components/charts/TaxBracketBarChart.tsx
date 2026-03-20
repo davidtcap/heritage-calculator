@@ -76,7 +76,10 @@ export function TaxBracketBarChart({ data, isDark }: TaxBracketBarChartProps) {
         labelSkipWidth={12}
         labelSkipHeight={12}
         label={(d) => `${d.value}%`}
-        labelTextColor={{ from: 'color', modifiers: [['darker', 1.6]] }}
+        labelTextColor={isDark
+          ? { from: 'color', modifiers: [['brighter', 1.6]] }
+          : { from: 'color', modifiers: [['darker', 1.6]] }
+        }
         tooltip={({ id, value, indexValue }) => (
           <div
             className="rounded-md px-3 py-2 text-xs shadow-md"

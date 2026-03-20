@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore, useMemo, useEffect, useCallback } from 'react'
+import { useSyncExternalStore, useMemo, useEffect, useCallback, useState } from 'react'
 import { LocalStorageAdapter } from '@/lib/storage'
 import type { Scenario } from '@/lib/storage/types'
 import { useTheme } from '@/components/layout/ThemeProvider'
@@ -9,11 +9,10 @@ import {
   computeComparisonData,
 } from '@/components/comparison'
 import type { ComparisonData } from '@/components/comparison'
-import { ScenarioSelector } from '@/components/dashboard'
+import { ScenarioSelector, YearSlider } from '@/components/dashboard'
 import { Card, CardContent } from '@/components/ui/card'
-import { UsersIcon, UserIcon } from 'lucide-react'
+import { UsersIcon } from 'lucide-react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 
 const storage = new LocalStorageAdapter()
 
@@ -140,11 +139,43 @@ export default function ComparisonPage() {
     [activeScenario]
   )
 
+  // Year slider state
+  const startYear = comparisonData?.startYear ?? new Date().getFullYear()
+  const projectionYears = comparisonData?.projectionYears ?? 0
+  const maxYear = projectionYears > 0 ? startYear + projectionYears : startYear
+  const [selectedYear, setSelectedYear] = useState<number>(maxYear)
+
+  // Reset selected year when scenario changes
+  useEffect(() => {
+    setSelectedYear(maxYear)
+  }, [maxYear])
+
+  const selectedYearIndex = selectedYear - startYear
+
+  // Filter comparison data projections to selected year
+  const filteredComparisonData: ComparisonData | null = useMemo(() => {
+    if (!comparisonData) return null
+    const endIdx = selectedYearIndex + 1
+    return {
+      ...comparisonData,
+      recipients: comparisonData.recipients.map((r) => ({
+        ...r,
+        projection: r.projection.slice(0, endIdx),
+        // Recompute cumulative gifts up to selected year
+        projectedCumulativeGifts: r.annualGiftAmount * Math.max(0, selectedYearIndex),
+      })),
+    }
+  }, [comparisonData, selectedYearIndex])
+
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === 'dark'
 
   const handleScenarioChange = useCallback((scenarioId: string) => {
     setActiveId(scenarioId)
+  }, [])
+
+  const handleYearChange = useCallback((year: number) => {
+    setSelectedYear(year)
   }, [])
 
   // Empty state: no scenarios at all
@@ -162,7 +193,7 @@ export default function ComparisonPage() {
     )
   }
 
-  const recipientCount = comparisonData?.recipients.length ?? 0
+  const recipientCount = filteredComparisonData?.recipients.length ?? 0
 
   return (
     <div className="space-y-6">
@@ -184,30 +215,44 @@ export default function ComparisonPage() {
         />
       </div>
 
+      {/* Year Slider */}
+      {comparisonData && projectionYears > 1 && (
+        <Card>
+          <CardContent className="pt-6">
+            <YearSlider
+              minYear={startYear}
+              maxYear={maxYear}
+              selectedYear={selectedYear}
+              onYearChange={handleYearChange}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       {/* No recipients state */}
       {recipientCount === 0 && (
         <EmptyComparisonState message="Add recipients to compare strategies" />
       )}
 
       {/* Single recipient state — full width */}
-      {recipientCount === 1 && comparisonData && (
+      {recipientCount === 1 && filteredComparisonData && (
         <div className="grid grid-cols-1">
           <RecipientComparisonPanel
-            analysis={comparisonData.recipients[0]}
-            startYear={comparisonData.startYear}
+            analysis={filteredComparisonData.recipients[0]}
+            startYear={filteredComparisonData.startYear}
             isDark={isDark}
           />
         </div>
       )}
 
       {/* Multiple recipients — side-by-side on desktop, stacked on mobile */}
-      {recipientCount >= 2 && comparisonData && (
+      {recipientCount >= 2 && filteredComparisonData && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {comparisonData.recipients.map((analysis) => (
+          {filteredComparisonData.recipients.map((analysis) => (
             <RecipientComparisonPanel
               key={analysis.recipientId}
               analysis={analysis}
-              startYear={comparisonData.startYear}
+              startYear={filteredComparisonData.startYear}
               isDark={isDark}
             />
           ))}
@@ -235,9 +280,12 @@ function EmptyComparisonState({
         <h3 className="text-lg font-semibold">No Recipients</h3>
         <p className="mt-2 text-sm text-muted-foreground max-w-sm">{message}</p>
         {showCTA && (
-          <Button className="mt-6" render={<Link href="/scenario-builder" />}>
+          <Link
+            href="/scenario-builder"
+            className="mt-6 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
+          >
             Create a Scenario
-          </Button>
+          </Link>
         )}
       </CardContent>
     </Card>

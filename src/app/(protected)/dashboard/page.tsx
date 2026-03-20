@@ -8,7 +8,9 @@ import {
   ScenarioSelector,
   DashboardCards,
   EmptyDashboard,
+  YearSlider,
   computeDashboardMetrics,
+  computeDashboardMetricsAtYear,
   computeDashboardChartData,
   computeMonteCarloChartData,
 } from '@/components/dashboard'
@@ -148,15 +150,54 @@ export default function DashboardPage() {
     [activeScenarioId, scenarios]
   )
 
-  const metrics: DashboardMetrics | null = useMemo(
-    () => (activeScenario ? computeDashboardMetrics(activeScenario) : null),
-    [activeScenario]
-  )
-
+  // Compute full chart data (all years)
   const chartData: DashboardChartData | null = useMemo(
     () => (activeScenario ? computeDashboardChartData(activeScenario) : null),
     [activeScenario]
   )
+
+  // Year slider state
+  const startYear = chartData?.startYear ?? new Date().getFullYear()
+  const totalProjectionYears = chartData?.giftProjection.length ?? 0
+  const maxYear = totalProjectionYears > 0 ? startYear + totalProjectionYears - 1 : startYear
+  const [selectedYear, setSelectedYear] = useState<number>(maxYear)
+
+  // Reset selected year when the active scenario changes (maxYear changes)
+  useEffect(() => {
+    setSelectedYear(maxYear)
+  }, [maxYear])
+
+  // Compute the year index (0-based) from the selected calendar year
+  const selectedYearIndex = selectedYear - startYear
+
+  // Compute metrics: if slider is at max, use the original full-range metrics;
+  // otherwise compute at the selected year
+  const metrics: DashboardMetrics | null = useMemo(() => {
+    if (!activeScenario || !chartData) return null
+    if (selectedYearIndex >= totalProjectionYears - 1) {
+      // At the end of projection — use original metrics
+      return computeDashboardMetrics(activeScenario)
+    }
+    return computeDashboardMetricsAtYear(
+      activeScenario,
+      chartData.giftProjection,
+      chartData.noGiftProjection,
+      selectedYearIndex
+    )
+  }, [activeScenario, chartData, selectedYearIndex, totalProjectionYears])
+
+  // Filter chart data up to the selected year
+  const filteredChartData = useMemo(() => {
+    if (!chartData) return null
+    const endIdx = selectedYearIndex + 1 // inclusive slice end
+    return {
+      ...chartData,
+      giftProjection: chartData.giftProjection.slice(0, endIdx),
+      noGiftProjection: chartData.noGiftProjection.slice(0, endIdx),
+      estateTaxData: chartData.estateTaxData.slice(0, endIdx),
+      // taxBracketData is not year-dependent, keep as-is
+    }
+  }, [chartData, selectedYearIndex])
 
   // Monte Carlo simulation state — runs asynchronously to show loading spinner
   const [mcPercentiles, setMcPercentiles] = useState<YearPercentiles[] | null>(null)
@@ -190,11 +231,22 @@ export default function DashboardPage() {
     return () => clearTimeout(timer)
   }, [activeScenario])
 
+  // Filter Monte Carlo percentiles up to selected year
+  const filteredMcPercentiles = useMemo(() => {
+    if (!mcPercentiles) return null
+    const endIdx = selectedYearIndex + 1
+    return mcPercentiles.slice(0, endIdx)
+  }, [mcPercentiles, selectedYearIndex])
+
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === 'dark'
 
   const handleScenarioChange = useCallback((scenarioId: string) => {
     setActiveId(scenarioId)
+  }, [])
+
+  const handleYearChange = useCallback((year: number) => {
+    setSelectedYear(year)
   }, [])
 
   // Empty state: no scenarios at all
@@ -231,6 +283,20 @@ export default function DashboardPage() {
         />
       </div>
 
+      {/* Year Slider */}
+      {chartData && totalProjectionYears > 1 && (
+        <Card>
+          <CardContent className="pt-6">
+            <YearSlider
+              minYear={startYear}
+              maxYear={maxYear}
+              selectedYear={selectedYear}
+              onYearChange={handleYearChange}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       {metrics ? (
         <DashboardCards metrics={metrics} />
       ) : (
@@ -245,9 +311,9 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <WealthProjectionChart
-              giftProjection={chartData?.giftProjection ?? null}
-              noGiftProjection={chartData?.noGiftProjection ?? null}
-              startYear={chartData?.startYear ?? new Date().getFullYear()}
+              giftProjection={filteredChartData?.giftProjection ?? null}
+              noGiftProjection={filteredChartData?.noGiftProjection ?? null}
+              startYear={filteredChartData?.startYear ?? new Date().getFullYear()}
               isDark={isDark}
             />
           </CardContent>
@@ -259,7 +325,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <EstateTaxAreaChart
-              data={chartData?.estateTaxData ?? null}
+              data={filteredChartData?.estateTaxData ?? null}
               isDark={isDark}
             />
           </CardContent>
@@ -271,7 +337,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <TaxBracketBarChart
-              data={chartData?.taxBracketData ?? null}
+              data={filteredChartData?.taxBracketData ?? null}
               isDark={isDark}
             />
           </CardContent>
@@ -283,7 +349,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <MonteCarloFanChart
-              percentiles={mcPercentiles}
+              percentiles={filteredMcPercentiles}
               startYear={mcStartYear}
               isDark={isDark}
               isLoading={mcLoading}
