@@ -11,3 +11,6 @@ export type { GiftingStrategy, GiftingStrategyErrors } from "./GiftingStrategyFo
 
 export { SimulationParamsForm, validateSimulationParams } from "./SimulationParamsForm"
 export type { SimulationParams, SimulationParamsErrors } from "./SimulationParamsForm"
+
+export { ScenarioManager } from "./ScenarioManager"
+export type { ScenarioFormState } from "./ScenarioManager"

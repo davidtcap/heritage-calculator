@@ -9,6 +9,7 @@ import {
   validateGiftingStrategy,
   SimulationParamsForm,
   validateSimulationParams,
+  ScenarioManager,
 } from "@/components/scenario"
 import type {
   DonorProfile,
@@ -19,6 +20,7 @@ import type {
   SimulationParamsErrors,
 } from "@/components/scenario"
 import type { Recipient } from "@/lib/storage/types"
+import type { Scenario } from "@/lib/storage/types"
 
 const currentYear = new Date().getFullYear()
 
@@ -45,6 +47,7 @@ const defaultSimParams: SimulationParams = {
 }
 
 export default function ScenarioBuilderPage() {
+  const [currentScenarioId, setCurrentScenarioId] = React.useState<string | null>(null)
   const [donor, setDonor] = React.useState<DonorProfile>(defaultDonor)
   const [donorErrors, setDonorErrors] = React.useState<DonorProfileErrors>({})
   const [recipients, setRecipients] = React.useState<Recipient[]>([])
@@ -71,6 +74,16 @@ export default function ScenarioBuilderPage() {
     setSimParamsErrors(errors)
   }
 
+  const handleLoadScenario = (scenario: Scenario) => {
+    setDonor(scenario.donor)
+    setDonorErrors({})
+    setRecipients(scenario.recipients)
+    setStrategy(scenario.giftingStrategy)
+    setStrategyErrors({})
+    setSimParams(scenario.simulationParams)
+    setSimParamsErrors({})
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -79,6 +92,18 @@ export default function ScenarioBuilderPage() {
           Configure your gifting scenarios to compare tax strategies.
         </p>
       </div>
+
+      <ScenarioManager
+        currentScenarioId={currentScenarioId}
+        onScenarioChange={setCurrentScenarioId}
+        formState={{
+          donor,
+          recipients,
+          strategy,
+          simParams,
+        }}
+        onLoadScenario={handleLoadScenario}
+      />
 
       <DonorProfileForm
         donor={donor}

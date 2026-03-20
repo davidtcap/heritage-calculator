@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar"
 import { Separator } from "@/components/ui/separator"
 import { AuthProvider } from "@/lib/auth"
 import { RouteGuard } from "@/components/auth/RouteGuard"
+import { Toaster } from "@/components/ui/sonner"
 
 export default function ProtectedLayout({
   children,
@@ -24,6 +25,7 @@ export default function ProtectedLayout({
             <div className="flex-1 p-4 md:p-6">{children}</div>
           </SidebarInset>
         </SidebarProvider>
+        <Toaster />
       </RouteGuard>
     </AuthProvider>
   )
