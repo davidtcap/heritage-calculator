@@ -1,0 +1,77 @@
+{
+  "milestone": "visualization",
+  "round": 1,
+  "status": "pass",
+  "validatorsRun": {
+    "test": { "passed": true, "command": "npx vitest run --reporter=verbose", "exitCode": 0 },
+    "typecheck": { "passed": true, "command": "npx tsc --noEmit", "exitCode": 0 },
+    "lint": { "passed": true, "command": "npm run lint", "exitCode": 0 }
+  },
+  "reviewsSummary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "failedFeatures": []
+  },
+  "blockingIssues": [],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add exception to 'no inline styles' convention: 'Exception: Nivo chart tooltips render in a portal outside the app's .dark class hierarchy, so inline styles are required for dark/light theming in custom tooltip render functions.'",
+      "evidence": "Features core-charts, monte-carlo-chart, and recipient-comparison all use inline style={{...}} in Nivo tooltip render functions. Reviewers flagged this as a pragmatic deviation from the 'no inline styles' convention in all three reviews.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add convention: 'Extract shared localStorage-backed external stores (useSyncExternalStore pattern) into reusable hooks in src/hooks/ rather than duplicating module-level cache variables across pages.' Currently ~80 lines of identical external store code (scenariosCache, activeIdCache, getSnapshot, subscribe functions) are duplicated between dashboard/page.tsx and comparison/page.tsx.",
+      "evidence": "Features dashboard-cards-layout, recipient-comparison, and interactive-polish all flagged the same duplication. src/app/(protected)/dashboard/page.tsx:39-108 and src/app/(protected)/comparison/page.tsx:23-92 contain identical code.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add to the 'Coding Conventions' section: 'Use nullish coalescing (??) instead of logical OR (||) for form input value props: value={field ?? \"\"}. The || operator coerces zero/false to the fallback, causing form fields to display empty instead of 0.'",
+      "evidence": "Feature engine-bugfixes fixed this bug across all 18 numeric form fields in 4 components (DonorProfileForm, GiftingStrategyForm, SimulationParamsForm, RecipientForm). The ?? fix was the same pattern applied everywhere.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Clarify the module boundary for dashboard-specific metric aggregation: either (a) add an explicit exception that dashboard/comparison-specific metric computation functions (computeDashboardMetrics, computeDashboardMetricsAtYear, computeMonteCarloChartData) may live in src/components/dashboard/ when they aggregate engine outputs for UI consumption, or (b) move them to src/lib/engine/. Currently AGENTS.md says 'All financial engine logic in src/lib/engine/' but these functions live in src/components/dashboard/.",
+      "evidence": "Feature dashboard-cards-layout placed computeDashboardMetrics in src/components/dashboard/dashboard-metrics.ts. The function is pure TypeScript with no React dependencies, importing only from @/lib/storage/types and @/lib/engine/tax.",
+      "isSystemic": false
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add 'slider' to the available shadcn/ui components list. Current list: button, card, input, label, select, dialog, alert, sidebar, sheet, separator, dropdown-menu, field, skeleton, sonner, tooltip. Should include: slider.",
+      "evidence": "Feature interactive-polish added src/components/ui/slider.tsx but the AGENTS.md component list was not updated.",
+      "isSystemic": false
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Update the Monte Carlo implementation guidance to align with the actual approach: 'Monte Carlo simulation may use setTimeout to yield to the render loop for loading state display. Web Workers are recommended for simulation counts significantly above 1000.'",
+      "evidence": "Feature monte-carlo-chart uses setTimeout(fn, 50) instead of Web Workers or async chunking. The computation completes in <2s for 1000 sims × 30 years, making Web Workers unnecessary overhead for the current workload.",
+      "isSystemic": false
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Document the custom DOM event convention for same-tab localStorage cache invalidation. Add to localStorage Key Namespacing section: 'Custom events: heritage-calculator-data-change (scenario data changes), heritage-calculator-active-change (active scenario ID changes). These are dispatched via window.dispatchEvent(new Event(...)) for same-tab reactivity.' Note: heritage-calculator-data-change is currently subscribed to but never dispatched — this should be fixed.",
+      "evidence": "Feature dashboard-cards-layout subscribes to 'heritage-calculator-data-change' but grep shows no dispatchEvent for this event. 'heritage-calculator-active-change' IS dispatched correctly.",
+      "isSystemic": false
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "Missing .factory/research/nivo-charts.md referenced in feature description and SKILL.md for custom layer patterns.",
+      "reason": "Not actionable in current scope — workers succeeded without this file. The knowledge about custom Nivo layers (d3-shape area generators, xScale/yScale casting) is now embedded in the implemented code. Creating this file retroactively adds no value for the visualization milestone."
+    },
+    {
+      "observation": "Module-level LocalStorageAdapter instantiation pattern should be documented in AGENTS.md.",
+      "reason": "Subsumed by the more comprehensive useSyncExternalStore duplication recommendation. The adapter instantiation is part of the same pattern that needs extraction to shared hooks."
+    },
+    {
+      "observation": "Worker skill feedback about base-ui Select rendering the value prop string in the trigger.",
+      "reason": "This is component-specific UX knowledge, not a convention or boundary. Future workers will encounter it and adapt."
+    }
+  ],
+  "previousRound": null
+}

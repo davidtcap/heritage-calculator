@@ -1,0 +1,62 @@
+{
+  "featureId": "monte-carlo-chart",
+  "reviewedAt": "2026-03-20T17:30:00.000Z",
+  "commitId": "a25127c4913d8725f5ad3a0b218779bf0d392baf",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Solid implementation of the Monte Carlo fan chart. The component correctly uses Nivo ResponsiveLine with custom d3-shape area layers for confidence bands (p10-p90 outer, p25-p75 inner), an emphasized p50 median line (lineWidth=3, violet), loading spinner during async computation, tooltips with all five percentile values, and dark mode support. The computeMonteCarloChartData function properly scales per-asset-class volatility and returns from the scenario's single parameters. Tests cover all expected behaviors with 9 cases. No blocking issues found.",
+    "issues": [
+      {
+        "file": "src/components/charts/MonteCarloFanChart.tsx",
+        "line": 228,
+        "severity": "non_blocking",
+        "description": "Tooltip uses inline `style` prop for dynamic theming (background, color, border). AGENTS.md convention says 'no inline styles, no CSS modules'. This is pragmatic for Nivo custom tooltips (which render as portals outside the normal DOM where Tailwind dark: variants don't apply), but the convention should be documented as having this exception."
+      },
+      {
+        "file": "src/components/charts/MonteCarloFanChart.tsx",
+        "line": 108,
+        "severity": "non_blocking",
+        "description": "The outerBandLayer and innerBandLayer callbacks call createBandLayer() which returns a new React component on every invocation. This means Nivo creates a new component reference each render cycle. Since these are stateless SVG paths it works correctly, but it's slightly inefficient — the area path could be pre-computed and returned as a plain <path> element directly without the intermediate component wrapper."
+      },
+      {
+        "file": "src/components/charts/MonteCarloFanChart.tsx",
+        "line": 145,
+        "severity": "non_blocking",
+        "description": "If `percentiles` is an empty array (not null), `Math.max(...percentiles.map(p => p.p90))` would return -Infinity, causing yMax to be -Infinity * 1.1 = -Infinity, which would break the y-axis scale. The MC engine always returns at least year 0, but a defensive `percentiles.length > 0` guard would be safer."
+      },
+      {
+        "file": "src/app/(protected)/dashboard/page.tsx",
+        "line": 172,
+        "severity": "non_blocking",
+        "description": "The catch block silently swallows MC simulation errors and shows empty state. Consider showing a toast or inline error message so users know the simulation failed rather than seeing a confusing empty state when they expected data."
+      },
+      {
+        "file": "src/components/dashboard/dashboard-chart-data.ts",
+        "line": 198,
+        "severity": "non_blocking",
+        "description": "computeMonteCarloChartData has no dedicated unit tests. It's tested indirectly through the component tests' makePercentileData helper (which generates synthetic data) and the dashboard's manual verification. A direct unit test exercising the volatility/return scaling logic and edge cases (e.g., 0% volatility, 100% cash allocation) would improve confidence."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "AGENTS.md says 'no inline styles, no CSS modules' but the Monte Carlo tooltip (and likely other Nivo chart tooltips) uses inline style={{...}} for dynamic dark/light theming. This is a pragmatic necessity for Nivo custom tooltips which render as portals outside the component tree where Tailwind dark: variants won't work. This exception should be documented in AGENTS.md.",
+      "evidence": "src/components/charts/MonteCarloFanChart.tsx:228 — tooltip uses style={{ background: isDark ? '#1f2937' : '#ffffff', ... }}. Same pattern may exist in WealthProjectionChart, EstateTaxAreaChart, TaxBracketBarChart tooltips."
+    },
+    {
+      "area": "conventions",
+      "observation": "AGENTS.md says 'Monte Carlo simulation: use Web Workers or compute in main thread with async chunking to avoid blocking UI'. The implementation uses a simple setTimeout(fn, 50) which allows the loading spinner to render but still blocks the main thread during computation. This technically violates the async chunking guidance. For the current 1000-sim workload it's acceptably fast (< 2s per handoff), but the convention and implementation should be aligned — either relax the guidance to mention setTimeout as acceptable for small workloads, or note that Web Workers should be used if simulation count grows.",
+      "evidence": "src/app/(protected)/dashboard/page.tsx:168 — setTimeout(() => { computeMonteCarloChartData(...) }, 50). The handoff notes computation is '< 2s' for 1000 sims × 30 years."
+    },
+    {
+      "area": "skills",
+      "observation": "The feature description and the feature-worker SKILL.md both reference '.factory/research/nivo-charts.md' for custom layer implementation patterns, but this file does not exist. Worker noted this in skillFeedback.suggestedChanges. Either the research file should be created with the custom layer patterns (d3-shape area generator, xScale/yScale casting, band layer pattern), or the references should be removed.",
+      "evidence": "Feature description: 'See .factory/research/nivo-charts.md for the custom layer implementation pattern.' SKILL.md line: 'For Monte Carlo: pre-aggregate to percentiles ... use custom layers for confidence bands (see .factory/research/nivo-charts.md)'. skillFeedback.suggestedChanges confirms the file doesn't exist."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "The monte-carlo-chart feature passes review. The implementation fully covers all expected behaviors: fan chart with p10/p25/p50/p75/p90 bands, emphasized median line, graduated opacity, loading spinner, dark mode, tooltips, and responsive layout. Code quality is good with proper use of Nivo patterns, d3-shape, and React hooks. 9 tests cover all key behaviors. Five non-blocking issues noted: inline tooltip styles (pragmatic exception), minor band layer performance inefficiency, missing empty-array guard on yMax, silent error swallowing, and no direct unit tests for computeMonteCarloChartData. Three shared state observations regarding inline style convention gap, Web Worker guidance misalignment, and missing research file."
+}

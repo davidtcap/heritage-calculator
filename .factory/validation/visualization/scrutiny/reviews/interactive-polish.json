@@ -1,0 +1,45 @@
+{
+  "featureId": "interactive-polish",
+  "reviewedAt": "2026-03-20T17:45:00.000Z",
+  "commitId": "ad195f6",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Solid implementation of the year slider, dark mode refinements, and Button/Link fix. The YearSlider component is well-designed with proper accessibility attributes (aria-label, aria-valuemin/max/now), keyboard support via shadcn/ui slider, and a guard against single-year projections. The computeDashboardMetricsAtYear function correctly clamps year indices, computes estate tax/savings at the selected year, and handles edge cases. Chart data filtering on both dashboard and comparison pages is correctly implemented with consistent maxYear calculations. The dark mode bar chart label fix (brighter vs darker modifier) is appropriate. The Button→Link refactor in EmptyDashboard and comparison page eliminates the Base UI console warning cleanly. 13 new tests added covering both the YearSlider rendering and the metricsAtYear computation logic. All 415 tests passing, zero lint/typecheck errors.",
+    "issues": [
+      {
+        "file": "src/app/(protected)/dashboard/page.tsx",
+        "line": 39,
+        "severity": "non_blocking",
+        "description": "Duplicated external store code: ~70 lines of module-level cache variables (scenariosCache, activeIdCache), snapshot functions, subscription functions, and setActiveId are copy-pasted identically between dashboard/page.tsx and comparison/page.tsx. This should be extracted to a shared hook (e.g., useScenarioStore) to reduce duplication and maintenance burden."
+      },
+      {
+        "file": "src/components/dashboard/__tests__/YearSlider.test.tsx",
+        "line": 1,
+        "severity": "non_blocking",
+        "description": "YearSlider tests only cover rendering (labels, data-testids, null guard). There are no interaction tests verifying that the onYearChange callback fires when the slider value changes. Given that the slider controlling all charts is the primary feature of this ticket, an interaction test would strengthen coverage."
+      },
+      {
+        "file": "src/components/ui/slider.tsx",
+        "line": 41,
+        "severity": "non_blocking",
+        "description": "Slider thumb uses hardcoded 'bg-white' class. In dark mode, a white thumb on a dark track is a valid design choice for contrast, but it doesn't follow the dark: variant pattern used elsewhere. A 'bg-background' or 'dark:bg-slate-200' might be more consistent with the theme system. Minor aesthetic concern."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Both dashboard/page.tsx and comparison/page.tsx duplicate ~70 lines of identical module-level external store code (scenariosCache, activeIdCache, getSnapshot*, subscribe*, setActiveId). AGENTS.md doesn't document a pattern for sharing localStorage-backed external stores across pages. A shared useScenarioStore hook or module would prevent this duplication from growing as more pages are added.",
+      "evidence": "src/app/(protected)/dashboard/page.tsx:39-108 and src/app/(protected)/comparison/page.tsx:23-92 contain identical code. Ripgrep shows both files define scenariosCache and activeIdCache module-level variables."
+    },
+    {
+      "area": "conventions",
+      "observation": "The shadcn/ui Slider component was added (src/components/ui/slider.tsx) but the AGENTS.md 'Available components' list was not updated to include 'slider'. AGENTS.md currently lists: button, card, input, label, select, dialog, alert, sidebar, sheet, separator, dropdown-menu, field, skeleton, sonner, tooltip.",
+      "evidence": "AGENTS.md shadcn/ui v4 Notes section lists available components without 'slider'. src/components/ui/slider.tsx was added in this commit."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "The interactive-polish feature is well-implemented with no blocking issues. The YearSlider integrates correctly with both dashboard and comparison pages, updating all chart x-axis ranges and recalculating metrics at the selected projection year. Dark mode refinement for bar chart labels and the Button/Link console warning fix are clean. Test coverage is adequate with 13 new tests, though interaction tests for the slider callback are missing. The main maintenance concern is ~70 lines of duplicated external store boilerplate between the two pages."
+}

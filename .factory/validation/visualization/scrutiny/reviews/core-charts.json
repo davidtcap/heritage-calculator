@@ -1,0 +1,51 @@
+{
+  "featureId": "core-charts",
+  "reviewedAt": "2026-03-20T17:10:00.000Z",
+  "commitId": "adb7340",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Solid implementation of three core Nivo charts (WealthProjectionChart, EstateTaxAreaChart, TaxBracketBarChart) plus shared utilities (chart-utils.ts) and data computation layer (dashboard-chart-data.ts). All charts use correct Nivo components (ResponsiveLine, ResponsiveBar), support dark mode via Nivo theme prop, have responsive sizing with h-[400px] containers, include tooltips with formatted values, legends, and empty state placeholders. 35 well-structured tests cover rendering, empty states, dark mode, data accuracy, and edge cases. Clean separation of concerns with chart-utils.ts for shared formatters/themes/colors and dashboard-chart-data.ts for engine integration. TypeScript types are strict throughout. No security issues, no performance concerns for deterministic projections.",
+    "issues": [
+      {
+        "file": "src/components/charts/ChartEmptyState.tsx",
+        "line": 14,
+        "severity": "non_blocking",
+        "description": "ChartEmptyState wraps content in a <Card> component, but on the dashboard page each chart is already rendered inside a <Card><CardContent>. When the empty state renders, this creates a nested Card-within-Card (double border/shadow). Consider using a plain <div> instead of <Card> in ChartEmptyState, or conditionally omitting the outer Card in the dashboard when chart data is null."
+      },
+      {
+        "file": "src/components/dashboard/dashboard-chart-data.ts",
+        "line": 140,
+        "severity": "non_blocking",
+        "description": "The donorEstateRate fallback logic uses effectiveRate when > 0, otherwise falls back to marginalRate. For estates below the exemption threshold, both rates should be 0 (confirmed by manual testing). The fallback to marginalRate is semantically misleading — it implies the donor 'should' show a rate even when fully exempt. This doesn't cause incorrect behavior currently but could confuse future maintainers."
+      },
+      {
+        "file": "src/components/dashboard/dashboard-chart-data.ts",
+        "line": 36,
+        "severity": "non_blocking",
+        "description": "deriveAssetReturns() assigns the same expected return rate to all asset classes (stocks, bonds, cash). This means the portfolio allocation has no effect on deterministic projection returns — a 100% stocks allocation produces the same result as 100% bonds. The function is documented with a comment explaining this simplification, which is acceptable for now, but future users may expect allocation to impact projections."
+      },
+      {
+        "file": "src/components/charts/WealthProjectionChart.tsx",
+        "line": 97,
+        "severity": "non_blocking",
+        "description": "Tooltip uses inline styles (style={{...}}) for dark/light theming. AGENTS.md convention says 'no inline styles', but this is a pragmatic necessity: Nivo renders tooltips in a portal outside the app's dark class context, so Tailwind dark: variants cannot be used. The deviation is justified but undocumented as an exception."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "AGENTS.md states 'no inline styles, no CSS modules' as a coding convention, but all three chart tooltip components necessarily use inline styles for Nivo tooltip customization (Nivo renders tooltips in a portal outside the app's .dark class hierarchy, making Tailwind dark: variants unusable). This exception should be documented in AGENTS.md to avoid future workers being confused by the discrepancy.",
+      "evidence": "AGENTS.md line 'Use Tailwind CSS classes — no inline styles, no CSS modules'; WealthProjectionChart.tsx:97-101, EstateTaxAreaChart.tsx:97-101, TaxBracketBarChart.tsx:86-90 all use style={{...}} in tooltip render functions"
+    },
+    {
+      "area": "conventions",
+      "observation": "ChartEmptyState uses a Card wrapper that creates nested Cards when charts are rendered inside the dashboard's Card>CardContent containers. This is a minor UI pattern inconsistency — the architecture.md notes 'Charts are wrapped in responsive containers. Each chart component takes typed data props' but doesn't specify whether chart empty states should include their own Card wrapper or rely on the parent.",
+      "evidence": "ChartEmptyState.tsx wraps in <Card><CardContent>, while dashboard/page.tsx wraps each chart in <Card><CardHeader><CardContent><ChartComponent/>. Empty state = Card>CardContent>Card>CardContent"
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "PASS. The core-charts feature is well-implemented with all three charts (wealth projection line, estate tax area, tax bracket grouped bar) working correctly. Code is clean, well-typed, and follows project conventions. 35 tests provide good coverage of rendering, empty states, dark mode, data accuracy, and edge cases. Four non-blocking issues found: nested Card in empty state (visual), donorEstateRate fallback logic (semantic clarity), uniform asset returns simplification (documented), and inline tooltip styles (justified deviation from convention). Two shared state observations noted regarding convention documentation gaps. The worker followed the skill procedure faithfully with thorough verification including interactive browser checks."
+}

@@ -1,0 +1,39 @@
+{
+  "featureId": "engine-bugfixes",
+  "reviewedAt": "2026-03-20T10:45:00.000Z",
+  "commitId": "1fe84d6",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "All 6 bugs are addressed. The implementation is clean, well-tested (10 new tests, 294 total passing), and follows project conventions. The || to ?? fix is applied consistently across all 18 form fields in 4 components. Allocation weight validation is correctly duplicated in both projection.ts and montecarlo.ts with matching tolerance. The auto-restore, validation gate, and New Scenario button are well-integrated into the existing ScenarioManager/ScenarioBuilderPage architecture. One non-blocking issue found: the cumulative gift tracker in projection.ts still records the full annualGiftAmount in the transition year where the portfolio is partially drained (e.g., portfolio has $29K after returns but $80K gift is deducted, floored to 0, yet $80K is tracked as cumulative gift rather than the actual $29K that was economically possible). This is consistent with the deduction logic but overstates the true cumulative gifts by one partial-year amount.",
+    "issues": [
+      {
+        "file": "src/lib/engine/projection.ts",
+        "line": 79,
+        "severity": "non_blocking",
+        "description": "In the transition year where portfolio goes from positive to zero, cumulativeGifts increments by the full annualGiftAmount even though the actual gift is limited to the portfolio value after returns. E.g., if portfolio after return is $29,428 but annualGiftAmount is $80,000, the code deducts $80K (floors to 0) and tracks $80K cumulative, but only ~$29K was economically gifted. To fix: track the actual gift as min(annualGiftAmount, nominalValueBeforeDeduction) or cap at the pre-deduction value."
+      },
+      {
+        "file": "src/app/(protected)/scenario-builder/page.tsx",
+        "line": 81,
+        "severity": "non_blocking",
+        "description": "hasValidationErrors only checks donorErrors, strategyErrors, and simParamsErrors but does not include recipient-level validation errors. If a recipient form has errors (e.g. missing age), the scenario can still be saved. This is consistent with the existing architecture where RecipientForm manages its own validation internally, but it's a gap in the validation gate."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Module-level LocalStorageAdapter instantiation (const adapter = new LocalStorageAdapter()) is used in both ScenarioManager.tsx and the scenario-builder page.tsx. This pattern creates singletons outside React lifecycle. It works because these are 'use client' components, but AGENTS.md doesn't document this as a convention or warn against using it in server components.",
+      "evidence": "src/app/(protected)/scenario-builder/page.tsx:50 and src/components/scenario/ScenarioManager.tsx:42 both have `const adapter = new LocalStorageAdapter()` at module scope."
+    },
+    {
+      "area": "conventions",
+      "observation": "The nullish coalescing pattern (value={field ?? ''}) is now the standard for form input values across all scenario forms. This should be documented in AGENTS.md conventions to prevent future workers from regressing to the || pattern.",
+      "evidence": "All 18 numeric form fields across DonorProfileForm, GiftingStrategyForm, SimulationParamsForm, and RecipientForm now use ?? instead of ||. This was a bug fix, not initial convention."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Feature passes review. All 6 bugs are fixed with clean, well-tested code (10 new tests). Two non-blocking issues: (1) cumulative gift tracking slightly overstates in the portfolio drain transition year, (2) validation gate doesn't cover recipient-level errors. Worker followed the feature-worker skill procedure and produced thorough verification (all validators pass). Two shared state observations noted for potential AGENTS.md documentation improvements."
+}

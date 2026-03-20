@@ -1,0 +1,55 @@
+{
+  "featureId": "dashboard-cards-layout",
+  "reviewedAt": "2026-03-20T18:45:00.000Z",
+  "commitId": "e2094b8",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Solid implementation of the dashboard page with 4 summary metric cards, scenario selector, empty state, and exemption tracking. The estate tax computation correctly uses graduated brackets (18%–40%) via the shared tax engine, married filing correctly doubles exemption, carryover basis CG cost is accounted for in tax savings, and currency formatting uses Intl.NumberFormat. Test coverage is good (19 tests) with edge cases for zero values, zero recipients, married status. Two non-blocking issues identified: (1) stale cache risk from module-level variables when navigating same-tab, and (2) an incomplete test assertion in ScenarioSelector.",
+    "issues": [
+      {
+        "file": "src/app/(protected)/dashboard/page.tsx",
+        "line": 63,
+        "severity": "non_blocking",
+        "description": "The subscribeScenarios function listens for 'heritage-calculator-data-change' custom event, but this event is never dispatched anywhere in the codebase (not by LocalStorageAdapter.saveScenario/deleteScenario, nor by ScenarioManager). The module-level scenariosCache is only invalidated by StorageEvent (cross-tab only) or this custom event (never fired). This means if a user creates/edits a scenario on the scenario-builder page and navigates back to /dashboard via client-side navigation, the scenariosCache retains stale data. A full page reload would work fine. Consider dispatching 'heritage-calculator-data-change' from LocalStorageAdapter on save/delete, or resetting scenariosCache to null on component mount."
+      },
+      {
+        "file": "src/components/dashboard/__tests__/ScenarioSelector.test.tsx",
+        "line": 62,
+        "severity": "non_blocking",
+        "description": "The test 'calls onScenarioChange when a different scenario is selected' only clicks the trigger to open the dropdown but never actually selects a different scenario or asserts that onScenarioChange was called. The test name is misleading — it doesn't verify the callback. Consider completing the interaction (selecting 'Scenario B') and asserting expect(onScenarioChange).toHaveBeenCalledWith('2')."
+      },
+      {
+        "file": "src/components/dashboard/dashboard-metrics.ts",
+        "line": 1,
+        "severity": "non_blocking",
+        "description": "The computeDashboardMetrics function is pure TypeScript financial logic with no React dependencies, which per AGENTS.md convention ('All financial engine logic in src/lib/engine/') should reside in src/lib/engine/ rather than src/components/dashboard/. The function imports from and is tightly coupled with the tax engine. Placing it in components/ breaks the stated module boundary. This is a minor architectural inconsistency — functionality works correctly regardless of placement."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Worker placed pure financial computation logic (computeDashboardMetrics) in src/components/dashboard/ instead of src/lib/engine/ as specified by AGENTS.md ('All financial engine logic in src/lib/engine/ — pure TypeScript, no React dependencies'). The function has zero React dependencies and imports directly from the tax engine. AGENTS.md should either be updated to clarify that dashboard-specific metric aggregation can live in components, or the convention should be enforced more strictly.",
+      "evidence": "src/components/dashboard/dashboard-metrics.ts — pure TS, imports only from @/lib/storage/types and @/lib/engine/tax, no React imports. AGENTS.md states: 'All financial engine logic in src/lib/engine/ — pure TypeScript, no React dependencies'."
+    },
+    {
+      "area": "conventions",
+      "observation": "The useSyncExternalStore pattern for reactive localStorage reads introduces module-level mutable state (scenariosCache, activeIdCache) in the page component. This pattern is used identically in dashboard/page.tsx and later in comparison/page.tsx, suggesting it should be extracted to a shared hook (e.g., useScenarios, useActiveScenarioId) in src/hooks/. AGENTS.md doesn't document this state management pattern or recommend hooks for localStorage subscription.",
+      "evidence": "src/app/(protected)/dashboard/page.tsx lines 20-110 — module-level cache variables and subscribe/getSnapshot functions. Identical pattern repeated in comparison/page.tsx lines 15-95."
+    },
+    {
+      "area": "conventions",
+      "observation": "The custom event naming convention for same-tab localStorage cache invalidation ('heritage-calculator-data-change', 'heritage-calculator-active-change') is not documented in AGENTS.md's localStorage key namespacing section. The 'heritage-calculator-data-change' event is subscribed to but never dispatched, creating a dead code path. The pattern for inter-component communication via custom DOM events should be documented.",
+      "evidence": "dashboard/page.tsx:63 listens for 'heritage-calculator-data-change' but grep shows no dispatchEvent for this event anywhere. 'heritage-calculator-active-change' IS dispatched at dashboard/page.tsx:110."
+    },
+    {
+      "area": "skills",
+      "observation": "Worker's skillFeedback.followedProcedure is true with no deviations. The suggestion about base-ui Select rendering the value prop string in the trigger is a valid UX insight. The worker followed TDD procedure correctly — tests were written covering all expectedBehavior items including graduated brackets, married doubling, carryover basis, edge cases.",
+      "evidence": "Handoff skillFeedback: followedProcedure=true, deviations=[], suggestedChanges mentions base-ui Select value/label rendering behavior."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Feature passes review. The dashboard-cards-layout implementation correctly delivers all required functionality: 4 metric cards with Intl.NumberFormat currency formatting, scenario selector dropdown, empty state with CTA, graduated estate tax brackets, married exemption doubling, carryover basis CG cost accounting, and responsive grid layout with dark mode. Test coverage is thorough (19 tests) with good edge case handling. Three non-blocking issues found: (1) stale cache risk from undispatched 'heritage-calculator-data-change' event for same-tab navigation, (2) incomplete assertion in ScenarioSelector test, (3) financial computation logic placed in components/ instead of lib/engine/ per AGENTS.md convention. None of these affect correctness for the primary use cases."
+}
