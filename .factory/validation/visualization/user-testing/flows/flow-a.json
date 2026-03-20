@@ -1,0 +1,144 @@
+{
+  "groupId": "flow-a",
+  "testedAt": "2026-03-20T12:00:00.000Z",
+  "isolation": {
+    "appUrl": "http://localhost:3000",
+    "browserSession": "e7d834291eac__a1",
+    "testUser": "testa@test.com"
+  },
+  "toolsUsed": ["agent-browser"],
+  "assertions": [
+    {
+      "id": "VAL-VIZ-001",
+      "title": "Dashboard summary cards render with data",
+      "status": "pass",
+      "steps": [
+        { "action": "Sign up test user testa@test.com", "expected": "Redirected to dashboard", "observed": "Redirected to /dashboard with empty state" },
+        { "action": "Navigate to Scenario Builder and create scenario with donor age 65, net worth $5M, married, 7% return, 60/30/10 allocation, recipient Alice (child, age 35, $100K income, $19K gift)", "expected": "Scenario saved", "observed": "Scenario 'Test Scenario A' saved successfully" },
+        { "action": "Navigate to Dashboard and reload", "expected": "Dashboard renders with scenario data", "observed": "Dashboard shows 4 summary cards with formatted dollar values" },
+        { "action": "Verify 4 cards present: Current Estate Value, Projected Estate Tax, Tax Savings from Gifting, Optimal Annual Gift Amount", "expected": "All 4 cards visible with dollar values", "observed": "All 4 cards render: $5,000,000 / $0 / $0 / $19,000. Additional cards: Lifetime Exemption Used $0, Remaining Exemption $27,980,000" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-a/VAL-VIZ-001-dashboard-cards.png", "visualization/flow-a/VAL-VIZ-002-dashboard-full.png"],
+        "consoleErrors": "none",
+        "network": "N/A - localStorage-based"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-002",
+      "title": "Dashboard cards show correct values",
+      "status": "pass",
+      "steps": [
+        { "action": "Verify Current Estate Value card", "expected": "$5,000,000 (matching input net worth)", "observed": "$5,000,000 — matches donor net worth input" },
+        { "action": "Verify Projected Estate Tax card", "expected": "$0 (estate below married exemption of $27.98M)", "observed": "$0 — correct, estate $5M is well below married lifetime exemption $27.98M" },
+        { "action": "Verify Tax Savings from Gifting card", "expected": "$0 (no estate tax to save from)", "observed": "$0 — correct, since no estate tax liability exists" },
+        { "action": "Verify Optimal Annual Gift Amount card", "expected": "$19,000 (annual exclusion × 1 recipient)", "observed": "$19,000 — matches annual exclusion × 1 recipient" },
+        { "action": "Verify currency formatting", "expected": "Dollar sign with comma-separated thousands", "observed": "All values display with $ and comma formatting (e.g., $5,000,000, $27,980,000)" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-a/VAL-VIZ-001-dashboard-cards.png", "visualization/flow-a/VAL-VIZ-002-dashboard-full.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-003",
+      "title": "Dashboard empty state",
+      "status": "pass",
+      "steps": [
+        { "action": "After sign-up, land on dashboard with no scenarios", "expected": "Cards show placeholder state, no NaN or undefined, chart areas show empty state", "observed": "Dashboard shows unified empty state: 'No Scenarios Yet' heading with message 'Create your first scenario to see estate planning metrics, tax projections, and gifting strategies on your dashboard.' and CTA button 'Create a Scenario'" },
+        { "action": "Verify no NaN or undefined values", "expected": "No NaN, no undefined", "observed": "No NaN or undefined anywhere on the page" },
+        { "action": "Verify chart areas", "expected": "Empty state messages instead of broken charts", "observed": "Entire dashboard replaced by empty state component — no individual cards or chart areas rendered, preventing any broken state" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-a/VAL-VIZ-003-empty-dashboard.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-004",
+      "title": "Dashboard cards responsive layout",
+      "status": "pass",
+      "steps": [
+        { "action": "Set viewport to 1280x800 (desktop >=1024px)", "expected": "Cards in a row", "observed": "All 4 summary cards display in a single row" },
+        { "action": "Set viewport to 768x1024 (tablet)", "expected": "Cards in 2x2 grid", "observed": "Cards display in 2x2 grid layout (Current Estate Value + Projected Estate Tax in row 1, Tax Savings + Optimal Gift in row 2)" },
+        { "action": "Set viewport to 375x667 (mobile <600px)", "expected": "Cards stacked vertically", "observed": "Cards stacked vertically, one per row. Sidebar collapsed." }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-a/VAL-VIZ-004-desktop.png", "visualization/flow-a/VAL-VIZ-004-tablet.png", "visualization/flow-a/VAL-VIZ-004-mobile.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-005",
+      "title": "Wealth projection line chart renders",
+      "status": "pass",
+      "steps": [
+        { "action": "Scroll to Wealth Projection chart on dashboard", "expected": "Nivo line chart with at least two lines", "observed": "Nivo line chart renders with two lines: 'Gift Strategy' (blue) and 'No-Gift Strategy' (green/teal)" },
+        { "action": "Verify X-axis shows years", "expected": "Years on X-axis", "observed": "X-axis shows years from 2026 to 2056" },
+        { "action": "Verify Y-axis shows dollar values", "expected": "Dollar values on Y-axis", "observed": "Y-axis shows dollar values from $0 to $45M" },
+        { "action": "Verify legend", "expected": "Legend identifies each line", "observed": "Legend shows 'Gift Strategy' and 'No-Gift Strategy' with colored dots" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-a/VAL-VIZ-005-wealth-projection-chart.png", "visualization/flow-a/VAL-VIZ-002-dashboard-full.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-006",
+      "title": "Wealth projection chart data accuracy",
+      "status": "pass",
+      "steps": [
+        { "action": "Calculate expected values: $5M at 7% return over 31 years", "expected": "No-gift ~$43.6M, Gift ~$41.4M at year 2057", "observed": "Manual JS calculation confirmed: No-Gift $43,576,354, Gift $41,377,702 at year 2057" },
+        { "action": "Compare chart visual to calculated values", "expected": "Chart lines reach ~$40-44M range at end of projection", "observed": "Chart Y-axis goes to $45M, lines reach approximately $40-44M range at year 2056/2057, consistent with calculations" },
+        { "action": "Verify starting values", "expected": "Both lines start near $5M", "observed": "Both lines start at approximately $5M at year 2026" },
+        { "action": "Verify gift strategy is lower", "expected": "Gift strategy line below no-gift line", "observed": "Gift Strategy (blue) line runs slightly below No-Gift Strategy (green) line throughout" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-a/VAL-VIZ-005-wealth-projection-chart.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-007",
+      "title": "Wealth projection chart empty state",
+      "status": "pass",
+      "steps": [
+        { "action": "View dashboard with no scenario data (freshly signed up user)", "expected": "Chart area shows placeholder message instead of broken chart", "observed": "Dashboard shows 'No Scenarios Yet' with descriptive message and 'Create a Scenario' CTA. No chart area is rendered at all — no broken SVGs, no NaN data, no empty axes." },
+        { "action": "Scroll full page to check for any broken elements", "expected": "No broken chart anywhere", "observed": "Only the empty state message is visible. No chart elements rendered." }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-a/VAL-VIZ-003-empty-dashboard.png", "visualization/flow-a/VAL-VIZ-007-chart-empty-state.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "After saving a scenario in the Scenario Builder and navigating to the Dashboard via sidebar link, the dashboard initially showed empty state despite the scenario being saved and active in localStorage. A page reload was required for the dashboard to detect the active scenario and render data.",
+      "resolved": true,
+      "resolution": "Reloaded the dashboard page, which then correctly displayed the scenario data and all charts.",
+      "affectedAssertions": ["VAL-VIZ-001", "VAL-VIZ-002", "VAL-VIZ-005", "VAL-VIZ-006"]
+    },
+    {
+      "description": "The shadcn/ui select combobox (Filing Status) cannot be directly selected using agent-browser's `select` command — it requires clicking the combobox to open the dropdown, then clicking the desired option.",
+      "resolved": true,
+      "resolution": "Clicked the combobox to open dropdown, then clicked the 'Married' option element.",
+      "affectedAssertions": []
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 7 assertions: all 7 passed. Dashboard summary cards render correctly with proper currency formatting and values matching financial engine calculations. Empty states are clean with no NaN/undefined. Responsive layout works across desktop (row), tablet (2x2 grid), and mobile (stacked). Wealth projection chart renders with correct dual-line comparison and data accuracy within rounding tolerance. One friction noted: dashboard requires page reload after scenario creation to display data (navigation alone doesn't trigger re-render)."
+}

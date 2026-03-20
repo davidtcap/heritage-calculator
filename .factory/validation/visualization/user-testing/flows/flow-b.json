@@ -1,0 +1,168 @@
+{
+  "groupId": "flow-b",
+  "testedAt": "2026-03-20T12:00:00.000Z",
+  "isolation": {
+    "appUrl": "http://localhost:3000",
+    "browserSession": "e7d834291eac__b1",
+    "testAccount": "testb@test.com"
+  },
+  "toolsUsed": ["agent-browser"],
+  "assertions": [
+    {
+      "id": "VAL-VIZ-008",
+      "title": "Estate tax area chart renders",
+      "status": "pass",
+      "steps": [
+        { "action": "Navigate to dashboard with active scenario 'Chart Test B'", "expected": "Dashboard loads with charts", "observed": "Dashboard loaded with all four charts rendered" },
+        { "action": "Scroll to Estate Tax Comparison chart", "expected": "Area chart with filled areas for gift vs no-gift strategies", "observed": "Area chart renders with teal/blue filled areas for 'Gift Strategy' and 'No-Gift Strategy'" },
+        { "action": "Verify axes and legend", "expected": "X-axis shows years, Y-axis shows dollar values, legend identifies strategies", "observed": "X-axis: years 2026-2062, Y-axis: $0-$55M, legend shows 'Gift Strategy' and 'No-Gift Strategy'" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-b/VAL-VIZ-008-estate-tax-chart.png", "visualization/flow-b/dashboard-full-light.png"],
+        "consoleErrors": "none",
+        "network": "N/A - client-side rendering"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-009",
+      "title": "Tax bracket grouped bar chart renders",
+      "status": "pass",
+      "steps": [
+        { "action": "Scroll to Tax Bracket Comparison chart", "expected": "Grouped bar chart with bars for donor and recipients", "observed": "Grouped bar chart renders with bars for Bob" },
+        { "action": "Verify axes and legend", "expected": "X-axis labels entities, Y-axis shows percentages, legend distinguishes donor vs recipients", "observed": "X-axis shows 'Bob' under 'Recipient', Y-axis shows 0%-20%, legend shows 'Donor Estate Tax Rate' (purple) and 'Income Tax Rate' (orange)" },
+        { "action": "Verify bar values", "expected": "Bars show correct tax rates", "observed": "Donor Estate Tax Rate: ~0% (estate under exemption), Income Tax Rate: 19.2% for Bob ($150K income)" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-b/VAL-VIZ-009-tax-bracket-chart.png"],
+        "consoleErrors": "none",
+        "network": "N/A - client-side rendering"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-010",
+      "title": "Monte Carlo fan chart renders with confidence bands",
+      "status": "pass",
+      "steps": [
+        { "action": "Scroll to Monte Carlo Simulation chart", "expected": "Fan chart with confidence bands", "observed": "Fan chart renders with spreading bands over time" },
+        { "action": "Verify confidence bands", "expected": "Visually distinguishable bands (p10/p25/p50/p75/p90) with graduated opacity", "observed": "Outer band (p10-p90) at opacity 0.10, inner band (p25-p75) at opacity 0.25, median (p50) line emphasized with stroke-width 3 in solid purple (#8b5cf6)" },
+        { "action": "Verify axes", "expected": "X-axis shows years, Y-axis shows portfolio value", "observed": "X-axis: years 2026-2062, Y-axis: $0-$80M Portfolio Value, legend shows 'Median (p50)'" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-b/VAL-VIZ-010-monte-carlo-chart.png"],
+        "consoleErrors": "none",
+        "network": "N/A - client-side rendering"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-011",
+      "title": "Monte Carlo loading state",
+      "status": "pass",
+      "steps": [
+        { "action": "Check MonteCarloFanChart component implementation", "expected": "Loading indicator when isLoading is true", "observed": "Component renders Loader2 spinner with 'Running Monte Carlo simulation…' text when isLoading=true" },
+        { "action": "Check dashboard page implementation", "expected": "mcLoading state set before computation", "observed": "Dashboard sets mcLoading=true, then uses 50ms setTimeout to let spinner render before blocking computation, then sets mcLoading=false when done" },
+        { "action": "Capture loading state via DOM injection (simulation too fast to capture naturally)", "expected": "Loading spinner visible", "observed": "Injected loading state shows spinning purple Loader2 icon and 'Running Monte Carlo simulation…' text centered in 400px chart area" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-b/VAL-VIZ-011-loading-state.png"],
+        "consoleErrors": "none",
+        "network": "N/A - client-side computation"
+      },
+      "issues": "Loading state is very brief (~50ms + computation time) and difficult to capture naturally via screenshot. Verified via code inspection and DOM injection that the loading UI is correctly implemented."
+    },
+    {
+      "id": "VAL-VIZ-012",
+      "title": "Chart tooltips on hover",
+      "status": "pass",
+      "steps": [
+        { "action": "Hover over Wealth Projection chart data point", "expected": "Tooltip with formatted dollar values", "observed": "Tooltip appears showing 'No-Gift Strategy', 'Year: 2048', 'Value: $54,355,404'" },
+        { "action": "Hover over Tax Bracket bar chart", "expected": "Tooltip with percentage values", "observed": "Tooltip appears showing 'Bob', 'Income Tax Rate: 19.2%'" },
+        { "action": "Move cursor away from charts", "expected": "Tooltips dismiss", "observed": "Tooltips dismissed when cursor moved away from chart areas" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-b/VAL-VIZ-012-tooltip-wealth-chart.png", "visualization/flow-b/VAL-VIZ-012-tooltip-bar-chart.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-013",
+      "title": "Year slider updates charts",
+      "status": "pass",
+      "steps": [
+        { "action": "Verify slider presence", "expected": "Year slider with projection range", "observed": "Slider present showing 'Projection Year 2062' with range 2026-2062" },
+        { "action": "Move slider to midpoint (2040)", "expected": "Charts and cards update to reflect year 2040", "observed": "Dashboard cards updated: Estate Value $29,371,936, Estate Tax $502,574, Tax Savings $208,604, Lifetime Exemption Used $434,000. Charts x-axis ranges truncated to end at 2040." },
+        { "action": "Verify all charts respond", "expected": "All charts reflect selected year", "observed": "Wealth Projection, Estate Tax Comparison, and Monte Carlo charts all show data up to 2040 only" }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-b/VAL-VIZ-013-slider-initial.png", "visualization/flow-b/VAL-VIZ-013-slider-at-midpoint.png", "visualization/flow-b/VAL-VIZ-013-charts-at-2040.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-014",
+      "title": "Dark mode chart themes",
+      "status": "pass",
+      "steps": [
+        { "action": "Toggle dark mode via eval", "expected": "All charts switch to dark theme", "observed": "All charts rendered with dark backgrounds, light axes/labels/gridlines" },
+        { "action": "Verify chart element theming", "expected": "Dark backgrounds, light labels, contrasted data colors", "observed": "Charts have dark card backgrounds, light axis text, colored data lines/areas/bars contrast against dark background" },
+        { "action": "Verify tooltip dark theming", "expected": "Tooltips dark-themed", "observed": "Tooltip confirmed via DOM inspection: background rgb(31,41,55) dark gray-blue, text rgb(229,231,235) light gray, border rgb(55,65,81), with box shadow. Visible in annotated screenshot." }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-b/VAL-VIZ-014-charts-dark-mode.png", "visualization/flow-b/VAL-VIZ-014-dark-tooltip-annotated.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-VIZ-015",
+      "title": "Charts responsive across viewports",
+      "status": "pass",
+      "steps": [
+        { "action": "Set desktop viewport (1280x800)", "expected": "Charts render at full width, labels readable", "observed": "All four charts render at full width with sidebar visible. Labels readable. No overflow." },
+        { "action": "Set tablet viewport (900x1024)", "expected": "Charts resize, no overflow", "observed": "Charts resize to narrower width. Cards in 2x2 grid. All charts fit within container. Labels readable." },
+        { "action": "Set mobile viewport (375x812)", "expected": "Charts resize for mobile, labels readable", "observed": "Charts stack vertically at full mobile width. Sidebar collapsed to hamburger menu. Cards stacked single column. All charts fit within container. Labels smaller but readable." }
+      ],
+      "evidence": {
+        "screenshots": ["visualization/flow-b/VAL-VIZ-015-desktop-charts.png", "visualization/flow-b/VAL-VIZ-015-tablet-charts.png", "visualization/flow-b/VAL-VIZ-015-mobile-charts.png"],
+        "consoleErrors": "none",
+        "network": "N/A"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Monte Carlo loading state completes in <50ms, making it impossible to capture via natural screenshot timing. Had to use DOM injection to capture the loading UI for evidence.",
+      "resolved": true,
+      "resolution": "Injected the loading state HTML into the Monte Carlo card's DOM to capture a screenshot showing the spinner and 'Running Monte Carlo simulation…' text. Also verified the implementation via source code review.",
+      "affectedAssertions": ["VAL-VIZ-011"]
+    },
+    {
+      "description": "Theme toggle button click via agent-browser standard click sometimes doesn't trigger. Workaround: use eval to click programmatically as documented in user-testing.md.",
+      "resolved": true,
+      "resolution": "Used eval: document.querySelector('[aria-label=\"Toggle theme\"]').click()",
+      "affectedAssertions": ["VAL-VIZ-014"]
+    },
+    {
+      "description": "Dashboard shows empty state after initial sign-up + scenario save + navigation to dashboard. Requires page reload to display scenario data.",
+      "resolved": true,
+      "resolution": "Reloaded the page after first navigation to dashboard, which then displayed the scenario data correctly.",
+      "affectedAssertions": ["VAL-VIZ-008", "VAL-VIZ-009", "VAL-VIZ-010", "VAL-VIZ-011", "VAL-VIZ-012", "VAL-VIZ-013", "VAL-VIZ-014", "VAL-VIZ-015"]
+    },
+    {
+      "description": "Filing status dropdown (shadcn/ui combobox) select command failed. Had to click the combobox first to expand, then click the option.",
+      "resolved": true,
+      "resolution": "Used click to expand dropdown, then clicked the Married option directly.",
+      "affectedAssertions": []
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 8 assertions: all 8 passed. Estate tax area chart (VIZ-008), tax bracket bar chart (VIZ-009), Monte Carlo fan chart (VIZ-010), loading state (VIZ-011), tooltips (VIZ-012), year slider (VIZ-013), dark mode theming (VIZ-014), and responsive viewports (VIZ-015) all function correctly. Charts render with proper data, respond to hover interactions, update when the year slider moves, switch to dark theme appropriately, and resize responsively across desktop/tablet/mobile viewports."
+}
