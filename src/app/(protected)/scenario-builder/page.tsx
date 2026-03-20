@@ -10,6 +10,7 @@ import {
   SimulationParamsForm,
   validateSimulationParams,
   ScenarioManager,
+  validateRecipient,
 } from "@/components/scenario"
 import type {
   DonorProfile,
@@ -74,14 +75,16 @@ export default function ScenarioBuilderPage() {
     }
   }, [])
 
-  // Compute whether any validation errors exist
+  // Compute whether any validation errors exist (including recipient-level errors)
   const hasValidationErrors = React.useMemo(() => {
-    return (
-      Object.keys(donorErrors).length > 0 ||
-      Object.keys(strategyErrors).length > 0 ||
-      Object.keys(simParamsErrors).length > 0
+    const hasDonorErrors = Object.keys(donorErrors).length > 0
+    const hasStrategyErrors = Object.keys(strategyErrors).length > 0
+    const hasSimParamsErrors = Object.keys(simParamsErrors).length > 0
+    const hasRecipientErrors = recipients.some(
+      (r) => Object.keys(validateRecipient(r)).length > 0
     )
-  }, [donorErrors, strategyErrors, simParamsErrors])
+    return hasDonorErrors || hasStrategyErrors || hasSimParamsErrors || hasRecipientErrors
+  }, [donorErrors, strategyErrors, simParamsErrors, recipients])
 
   const handleDonorChange = (newDonor: DonorProfile) => {
     setDonor(newDonor)

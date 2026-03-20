@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { LocalStorageAdapter } from '../local-storage-adapter'
 import type { Scenario } from '../types'
 
@@ -369,6 +369,62 @@ describe('LocalStorageAdapter', () => {
       adapter.deleteScenario('multi-2')
       expect(adapter.getScenarios()).toHaveLength(1)
       expect(adapter.getActiveScenarioId()).toBeNull()
+    })
+  })
+
+  describe('data-change event dispatch', () => {
+    it('dispatches heritage-calculator-data-change event after saveScenario', () => {
+      const handler = vi.fn()
+      window.addEventListener('heritage-calculator-data-change', handler)
+
+      const scenario = createScenario({ id: 'event-test' })
+      adapter.saveScenario(scenario)
+
+      expect(handler).toHaveBeenCalledTimes(1)
+      expect(handler).toHaveBeenCalledWith(expect.any(Event))
+
+      window.removeEventListener('heritage-calculator-data-change', handler)
+    })
+
+    it('dispatches heritage-calculator-data-change event after deleteScenario', () => {
+      const scenario = createScenario({ id: 'del-event' })
+      adapter.saveScenario(scenario)
+
+      const handler = vi.fn()
+      window.addEventListener('heritage-calculator-data-change', handler)
+
+      adapter.deleteScenario('del-event')
+
+      expect(handler).toHaveBeenCalledTimes(1)
+      expect(handler).toHaveBeenCalledWith(expect.any(Event))
+
+      window.removeEventListener('heritage-calculator-data-change', handler)
+    })
+
+    it('dispatches event even when deleting a non-existent scenario', () => {
+      const handler = vi.fn()
+      window.addEventListener('heritage-calculator-data-change', handler)
+
+      adapter.deleteScenario('nonexistent')
+
+      expect(handler).toHaveBeenCalledTimes(1)
+
+      window.removeEventListener('heritage-calculator-data-change', handler)
+    })
+
+    it('dispatches event on save even when updating an existing scenario', () => {
+      const scenario = createScenario({ id: 'update-event', name: 'V1' })
+      adapter.saveScenario(scenario)
+
+      const handler = vi.fn()
+      window.addEventListener('heritage-calculator-data-change', handler)
+
+      const updated = createScenario({ id: 'update-event', name: 'V2' })
+      adapter.saveScenario(updated)
+
+      expect(handler).toHaveBeenCalledTimes(1)
+
+      window.removeEventListener('heritage-calculator-data-change', handler)
     })
   })
 })

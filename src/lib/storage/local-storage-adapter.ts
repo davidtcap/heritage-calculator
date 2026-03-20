@@ -27,6 +27,7 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
 
     localStorage.setItem(SCENARIOS_KEY, JSON.stringify(scenarios))
+    this.dispatchDataChangeEvent()
   }
 
   deleteScenario(id: string): void {
@@ -39,6 +40,8 @@ export class LocalStorageAdapter implements StorageAdapter {
     if (activeId === id) {
       this.setActiveScenarioId(null)
     }
+
+    this.dispatchDataChangeEvent()
   }
 
   getActiveScenarioId(): string | null {
@@ -70,6 +73,12 @@ export class LocalStorageAdapter implements StorageAdapter {
       return parsed as Scenario[]
     } catch {
       return []
+    }
+  }
+
+  private dispatchDataChangeEvent(): void {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('heritage-calculator-data-change'))
     }
   }
 }
