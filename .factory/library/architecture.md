@@ -40,6 +40,10 @@ src/
 └── hooks/                  # Custom React hooks
 ```
 
+## Layout Details
+
+- **Protected layout nesting order:** `AuthProvider > RouteGuard > Toaster + SidebarProvider > AppSidebar > SidebarInset > {children}`. The `<Toaster />` (from sonner) is already present in the protected layout — do NOT add a duplicate.
+
 ## Key Patterns
 
 - **Engine isolation:** Financial calculations in `src/lib/engine/` are pure TypeScript with zero React/Next.js dependencies. They take typed inputs and return typed outputs. This makes them independently testable and future-proof.
