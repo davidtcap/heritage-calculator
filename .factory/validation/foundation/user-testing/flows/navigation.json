@@ -1,0 +1,50 @@
+{
+  "group": "navigation",
+  "assertions": {
+    "VAL-NAV-001": {
+      "status": "pass",
+      "reason": "Sidebar renders with Heritage Calculator branding, Navigation section with Dashboard, Scenario Builder, and Comparison links. All links have appropriate text and icons. User email and logout button visible in sidebar footer.",
+      "evidence": ["foundation/nav/VAL-NAV-001-sidebar.png"]
+    },
+    "VAL-NAV-002": {
+      "status": "pass",
+      "reason": "Clicking each sidebar link (Dashboard, Scenario Builder, Comparison) navigates to the correct page URL (/dashboard, /scenario-builder, /comparison) via client-side routing. Sidebar remains stable during navigation. No full page reload observed.",
+      "evidence": ["foundation/nav/VAL-NAV-003-builder-active.png", "foundation/nav/VAL-NAV-003-comparison-active.png", "foundation/nav/VAL-NAV-003-dashboard-active.png"]
+    },
+    "VAL-NAV-003": {
+      "status": "pass",
+      "reason": "The active navigation link has a distinct highlighted background (blue/accent background). Only one link is active at a time. Active state updates correctly when navigating between Dashboard, Scenario Builder, and Comparison.",
+      "evidence": ["foundation/nav/VAL-NAV-003-dashboard-active.png", "foundation/nav/VAL-NAV-003-builder-active.png", "foundation/nav/VAL-NAV-003-comparison-active.png"]
+    },
+    "VAL-NAV-004": {
+      "status": "pass",
+      "reason": "At 375px mobile width, sidebar collapses/hides. A Toggle Sidebar button appears. Clicking it opens the sidebar as a drawer overlay showing all navigation links. Clicking a nav link closes the drawer and navigates to the correct page.",
+      "evidence": ["foundation/nav/VAL-NAV-004-mobile-collapsed.png", "foundation/nav/VAL-NAV-004-mobile-drawer-open.png", "foundation/nav/VAL-NAV-004-mobile-drawer-closed-after-nav.png"]
+    },
+    "VAL-NAV-005": {
+      "status": "pass",
+      "reason": "Theme toggle button is visible in the layout. Clicking it switches between light and dark mode. The .dark class is added/removed on <html> element. All UI elements (sidebar, main content, text) update their colors appropriately. Note: agent-browser click on the toggle button timed out, but JS-triggered click worked correctly.",
+      "evidence": ["foundation/nav/VAL-NAV-005-light-mode.png", "foundation/nav/VAL-NAV-005-dark-mode.png"]
+    },
+    "VAL-NAV-006": {
+      "status": "pass",
+      "reason": "After setting dark mode, localStorage key 'heritage-calculator-theme' is set to 'dark'. After browser refresh, the app loads in dark mode (.dark class present on <html>). Theme persists without flash of light mode.",
+      "evidence": ["foundation/nav/VAL-NAV-006-dark-after-refresh.png"]
+    },
+    "VAL-NAV-007": {
+      "status": "pass",
+      "reason": "With no stored theme preference (localStorage key removed), the app detects the OS/browser color scheme preference. When prefers-color-scheme is set to dark, the app applies dark mode (.dark class present). When set to light, the app loads in light mode (no .dark class).",
+      "evidence": ["foundation/nav/VAL-NAV-007-system-dark-preference.png"]
+    },
+    "VAL-NAV-008": {
+      "status": "pass",
+      "reason": "Navigating to /nonexistent shows a user-friendly 404 page with large '404' heading, descriptive message 'Page not found. The page you are looking for does not exist or has been moved.', and a 'Back to Home' button. No blank screen or crash. No console errors.",
+      "evidence": ["foundation/nav/VAL-NAV-008-404-page.png"]
+    }
+  },
+  "frictions": [
+    "The 'Toggle theme' button click via agent-browser timed out consistently when using click @ref or find text commands. Workaround: used eval JS to programmatically click the button, which worked correctly. The button may have an interaction issue with Playwright's click detection (possibly an overlay or animation interfering)."
+  ],
+  "blockers": [],
+  "toolsUsed": ["agent-browser"]
+}

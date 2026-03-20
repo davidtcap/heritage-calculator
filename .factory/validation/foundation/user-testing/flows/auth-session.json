@@ -1,0 +1,85 @@
+{
+  "group": "auth-session",
+  "testedAt": "2026-03-20T03:30:00.000Z",
+  "isolation": {
+    "appUrl": "http://localhost:3000",
+    "browserSession": "66cc70e635d5__auth2",
+    "localStorageKeys": ["heritage-calculator-users", "heritage-calculator-session"]
+  },
+  "assertions": {
+    "VAL-AUTH-005": {
+      "status": "pass",
+      "reason": "Login form renders with email/password fields and submit button. Submitting with empty fields shows 'Email is required' and 'Password is required' validation errors. Entering wrong credentials shows generic 'Invalid email or password' error message.",
+      "steps": [
+        { "action": "Navigate to /login", "expected": "Login form with email, password, submit button", "observed": "Form rendered with Email textbox, Password textbox, and Log In button" },
+        { "action": "Click Log In with empty fields", "expected": "Validation errors shown", "observed": "'Email is required' and 'Password is required' errors displayed in red" },
+        { "action": "Enter wrong@example.com / wrongpassword and submit", "expected": "Generic error message", "observed": "'Invalid email or password' error displayed in pink/red banner" }
+      ],
+      "evidence": [
+        "foundation/auth-session/VAL-AUTH-005-empty-submit.png",
+        "foundation/auth-session/VAL-AUTH-005-wrong-credentials.png"
+      ],
+      "consoleErrors": "none"
+    },
+    "VAL-AUTH-006": {
+      "status": "pass",
+      "reason": "After signing up authtest2@example.com, logging out, then logging back in with valid credentials: session is set in localStorage (userId, email, createdAt) and user is redirected to /dashboard with sidebar visible showing Dashboard, Scenario Builder, Comparison links and user email.",
+      "steps": [
+        { "action": "Navigate to /login", "expected": "Login form displayed", "observed": "Login form displayed" },
+        { "action": "Fill authtest2@example.com and password123, click Log In", "expected": "Redirect to /dashboard with sidebar", "observed": "Redirected to /dashboard. Sidebar visible with Heritage Calculator branding, nav links, and user email" },
+        { "action": "Check localStorage heritage-calculator-session", "expected": "Session object present", "observed": "Session contains userId, email 'authtest2@example.com', and createdAt timestamp" }
+      ],
+      "evidence": [
+        "foundation/auth-session/VAL-AUTH-006-dashboard-after-login.png"
+      ],
+      "consoleErrors": "none",
+      "localStorageInspection": "heritage-calculator-session = {userId: '17d0c7c1-b189-4bfe-8874-2870e830d403', email: 'authtest2@example.com', createdAt: '2026-03-20T03:28:28.114Z'}"
+    },
+    "VAL-AUTH-008": {
+      "status": "pass",
+      "reason": "Clicking the 'Log out' button in the sidebar clears the heritage-calculator-session from localStorage (returns null) and redirects to the landing page (/). After logout, navigating to /dashboard redirects to /login — protected content is no longer accessible.",
+      "steps": [
+        { "action": "Click 'Log out' button in sidebar", "expected": "Redirect to landing or login page", "observed": "Redirected to / (landing page)" },
+        { "action": "Check localStorage heritage-calculator-session", "expected": "Session cleared (null)", "observed": "localStorage.getItem returns null" },
+        { "action": "Navigate to /dashboard after logout", "expected": "Redirect to login", "observed": "Redirected to /login" }
+      ],
+      "evidence": [
+        "foundation/auth-session/VAL-AUTH-008-post-logout.png"
+      ],
+      "consoleErrors": "none",
+      "localStorageInspection": "heritage-calculator-session = null (cleared)"
+    },
+    "VAL-AUTH-009": {
+      "status": "pass",
+      "reason": "With no auth session in localStorage (fresh browser session), navigating to /dashboard, /scenario-builder, and /comparison all redirect to /login. No protected content (sidebar, dashboard) is shown — only the login form.",
+      "steps": [
+        { "action": "Navigate to /dashboard (no auth)", "expected": "Redirect to /login", "observed": "Redirected to /login, login form displayed" },
+        { "action": "Navigate to /scenario-builder (no auth)", "expected": "Redirect to /login", "observed": "Redirected to /login" },
+        { "action": "Navigate to /comparison (no auth)", "expected": "Redirect to /login", "observed": "Redirected to /login" }
+      ],
+      "evidence": [
+        "foundation/auth-session/VAL-AUTH-009-dashboard-redirect.png",
+        "foundation/auth-session/VAL-AUTH-009-comparison-redirect.png"
+      ],
+      "consoleErrors": "none"
+    },
+    "VAL-AUTH-010": {
+      "status": "pass",
+      "reason": "After logging in, refreshing the browser retains the authenticated session. The user remains on /dashboard with the sidebar visible (Heritage Calculator branding, nav links, user email displayed). The page content is identical before and after refresh.",
+      "steps": [
+        { "action": "Screenshot dashboard before refresh", "expected": "Dashboard with sidebar visible", "observed": "Dashboard page with sidebar, nav links, user email" },
+        { "action": "Reload page", "expected": "Remain on /dashboard, session persisted", "observed": "URL stays /dashboard, sidebar and content intact" },
+        { "action": "Screenshot dashboard after refresh", "expected": "Same authenticated view", "observed": "Identical dashboard view with sidebar and user email" }
+      ],
+      "evidence": [
+        "foundation/auth-session/VAL-AUTH-010-before-refresh.png",
+        "foundation/auth-session/VAL-AUTH-010-after-refresh.png"
+      ],
+      "consoleErrors": "none"
+    }
+  },
+  "frictions": [],
+  "blockers": [],
+  "toolsUsed": ["agent-browser"],
+  "summary": "Tested 5 assertions: all 5 passed. VAL-AUTH-009 (protected route redirects), VAL-AUTH-005 (login validation), VAL-AUTH-006 (successful login), VAL-AUTH-010 (session persistence across refresh), VAL-AUTH-008 (logout clears session)."
+}

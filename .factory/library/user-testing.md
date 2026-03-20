@@ -26,3 +26,32 @@ Testing surface, validation approach, and resource cost classification.
 - No authentication with external services
 - No seed data scripts — localStorage can be populated programmatically via browser console
 - Charts render as SVG elements (Nivo) — look for `<svg>` or specific Nivo class names
+
+## Flow Validator Guidance: Web Browser
+
+### Isolation Rules
+- Each flow validator subagent gets its own agent-browser session (unique session ID).
+- Each browser session has its own localStorage context — no cross-contamination between subagents.
+- All validators share the same Next.js dev server at http://localhost:3000 (read-only resource, no conflict).
+- Do NOT clear global server state — the dev server is stateless (all state is in browser localStorage).
+
+### Testing Approach
+- Use agent-browser skill for all browser interactions.
+- Navigate to the target URL, interact with elements, take screenshots as evidence.
+- For assertions requiring localStorage inspection: use browser console to read localStorage keys.
+- localStorage keys use `heritage-calculator-` prefix (see AGENTS.md for full list).
+- Auth-related keys: `heritage-calculator-users`, `heritage-calculator-session`.
+- Theme key: `heritage-calculator-theme`.
+- For auth testing: create test users via the sign-up flow, then use those credentials for login tests.
+- For navigation testing: first establish an authenticated session (sign up or log in), then test sidebar navigation.
+
+### Evidence Collection
+- Save screenshots to the evidence directory provided in your prompt.
+- Name screenshots descriptively (e.g., `landing-page.png`, `signup-validation-errors.png`).
+
+### Known Gotchas
+- Button component is a client component — if a test finds server component buttons, they may use raw `<button>` tags.
+- Dark mode uses `.dark` class on `<html>` element.
+- Mobile viewport: set viewport to <=768px width for mobile tests.
+- The app uses shadcn/ui sidebar which may have specific DOM structure.
+- **Theme toggle button:** The "Toggle theme" button may timeout when clicked via agent-browser's standard click commands. Workaround: use `eval` to click it programmatically via JavaScript (e.g., `document.querySelector('[aria-label="Toggle theme"]').click()`).

@@ -1,0 +1,53 @@
+{
+  "group": "auth-core",
+  "testedAt": "2026-03-20T03:28:00.000Z",
+  "isolation": {
+    "appUrl": "http://localhost:3000",
+    "browserSession": "66cc70e635d5__auth1",
+    "localStorageKeys": ["heritage-calculator-users", "heritage-calculator-session"]
+  },
+  "toolsUsed": ["agent-browser"],
+  "assertions": {
+    "VAL-AUTH-001": {
+      "status": "pass",
+      "reason": "Landing page at / renders with app overview (Heritage Calculator heading, description), feature highlights (Estate Tax Modeling, Monte Carlo Simulation, Scenario Builder, Multi-Recipient Planning, Step-Up vs Carryover Basis, Interactive Visualizations), and visible CTA buttons for Sign Up and Log In. No sidebar or auth-gated content is shown. No console errors.",
+      "evidence": [
+        "foundation/auth-core/VAL-AUTH-001-landing-page.png"
+      ]
+    },
+    "VAL-AUTH-002": {
+      "status": "pass",
+      "reason": "Sign-up page has email and password fields with a Sign Up button. Submitting with empty fields shows 'Email is required' and 'Password is required' inline errors. Invalid email ('notanemail') shows 'Please enter a valid email address'. Short password ('ab') shows 'Password must be at least 6 characters'. All validation prevents form submission.",
+      "evidence": [
+        "foundation/auth-core/VAL-AUTH-002-empty-submit.png",
+        "foundation/auth-core/VAL-AUTH-002-invalid-email.png",
+        "foundation/auth-core/VAL-AUTH-002-short-password.png"
+      ]
+    },
+    "VAL-AUTH-003": {
+      "status": "pass",
+      "reason": "Entering valid unique email (authtest1@heritage.test) and password (password123) and submitting creates a user record in heritage-calculator-users localStorage and a session in heritage-calculator-session localStorage, then redirects to /dashboard with the authenticated layout (sidebar visible with Dashboard, Scenario Builder, Comparison links and user email displayed).",
+      "evidence": [
+        "foundation/auth-core/VAL-AUTH-003-dashboard-after-signup.png"
+      ]
+    },
+    "VAL-AUTH-004": {
+      "status": "pass",
+      "reason": "Attempting to sign up with an already-registered email (authtest1@heritage.test) shows the error message 'An account with this email already exists'. localStorage inspection confirms only 1 user entry exists (no duplicate created).",
+      "evidence": [
+        "foundation/auth-core/VAL-AUTH-004-duplicate-email.png"
+      ]
+    },
+    "VAL-AUTH-007": {
+      "status": "pass",
+      "reason": "Login page has 'Don't have an account? Sign up' link that navigates to /signup. Sign-up page has 'Already have an account? Log in' link that navigates to /login. Both links work correctly via client-side navigation.",
+      "evidence": [
+        "foundation/auth-core/VAL-AUTH-007-login-with-signup-link.png",
+        "foundation/auth-core/VAL-AUTH-007-signup-with-login-link.png"
+      ]
+    }
+  },
+  "frictions": [],
+  "blockers": [],
+  "summary": "Tested 5 assertions: all 5 passed. Landing page renders correctly for unauthenticated visitors with CTA buttons. Sign-up form validates empty fields, invalid emails, and short passwords with inline errors. Successful sign-up creates localStorage user/session records and redirects to dashboard with sidebar. Duplicate email sign-up shows clear error without creating duplicates. Login and sign-up forms have working cross-links."
+}
