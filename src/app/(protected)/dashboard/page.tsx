@@ -1,7 +1,6 @@
 'use client'
 
-import { useSyncExternalStore, useMemo, useEffect, useCallback, useState } from 'react'
-import { LocalStorageAdapter } from '@/lib/storage'
+import { useMemo, useEffect, useCallback, useState } from 'react'
 import type { Scenario } from '@/lib/storage/types'
 import type { YearPercentiles } from '@/lib/engine/types'
 import {
@@ -29,103 +28,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-
-const storage = new LocalStorageAdapter()
-
-// ────────────────────────────────────────────────
-// External store for scenarios list
-// ────────────────────────────────────────────────
-
-let scenariosCache: Scenario[] | null = null
-
-function getSnapshotScenarios(): Scenario[] {
-  if (scenariosCache === null) {
-    scenariosCache = storage.getScenarios()
-  }
-  return scenariosCache
-}
-
-function getServerSnapshotScenarios(): Scenario[] {
-  return []
-}
-
-function subscribeScenarios(callback: () => void): () => void {
-  const invalidateAndNotify = () => {
-    scenariosCache = null
-    callback()
-  }
-  const handleStorage = (e: StorageEvent) => {
-    if (e.key?.startsWith('heritage-calculator-scenarios')) {
-      invalidateAndNotify()
-    }
-  }
-  window.addEventListener('storage', handleStorage)
-  window.addEventListener('heritage-calculator-data-change', invalidateAndNotify)
-  return () => {
-    window.removeEventListener('storage', handleStorage)
-    window.removeEventListener('heritage-calculator-data-change', invalidateAndNotify)
-  }
-}
-
-// ────────────────────────────────────────────────
-// External store for active scenario ID
-// ────────────────────────────────────────────────
-
-let activeIdCache: string | null | undefined = undefined
-
-function getSnapshotActiveId(): string | null {
-  if (activeIdCache === undefined) {
-    activeIdCache = storage.getActiveScenarioId()
-  }
-  return activeIdCache
-}
-
-function getServerSnapshotActiveId(): string | null {
-  return null
-}
-
-function subscribeActiveId(callback: () => void): () => void {
-  const invalidateAndNotify = () => {
-    activeIdCache = undefined
-    callback()
-  }
-  const handleStorage = (e: StorageEvent) => {
-    if (e.key?.startsWith('heritage-calculator-active-scenario')) {
-      invalidateAndNotify()
-    }
-  }
-  window.addEventListener('storage', handleStorage)
-  window.addEventListener('heritage-calculator-active-change', invalidateAndNotify)
-  return () => {
-    window.removeEventListener('storage', handleStorage)
-    window.removeEventListener('heritage-calculator-active-change', invalidateAndNotify)
-  }
-}
-
-/** Imperatively set active ID in localStorage and invalidate the cache. */
-function setActiveId(id: string | null): void {
-  storage.setActiveScenarioId(id)
-  activeIdCache = undefined
-  // Dispatch a custom event so the same-tab store subscription re-reads
-  window.dispatchEvent(new Event('heritage-calculator-active-change'))
-}
+import { useScenarioStore } from '@/hooks/use-scenario-store'
 
 // ────────────────────────────────────────────────
 // Dashboard Page
 // ────────────────────────────────────────────────
 
 export default function DashboardPage() {
-  const scenarios = useSyncExternalStore(
-    subscribeScenarios,
-    getSnapshotScenarios,
-    getServerSnapshotScenarios
-  )
-
-  const rawActiveId = useSyncExternalStore(
-    subscribeActiveId,
-    getSnapshotActiveId,
-    getServerSnapshotActiveId
-  )
+  const { scenarios, activeScenarioId: rawActiveId, setActiveId } = useScenarioStore()
 
   // Resolve the active ID: if the stored one is stale, fall back to the first scenario.
   const activeScenarioId = useMemo(() => {
@@ -142,7 +52,7 @@ export default function DashboardPage() {
       // Write to external system (localStorage) and notify subscribers
       setActiveId(activeScenarioId)
     }
-  }, [activeScenarioId, rawActiveId])
+  }, [activeScenarioId, rawActiveId, setActiveId])
 
   // Derive active scenario and metrics
   const activeScenario: Scenario | null = useMemo(
@@ -243,7 +153,7 @@ export default function DashboardPage() {
 
   const handleScenarioChange = useCallback((scenarioId: string) => {
     setActiveId(scenarioId)
-  }, [])
+  }, [setActiveId])
 
   const handleYearChange = useCallback((year: number) => {
     setSelectedYear(year)
