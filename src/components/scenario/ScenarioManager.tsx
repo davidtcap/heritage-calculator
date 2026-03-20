@@ -14,7 +14,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog"
-import { SaveIcon, FolderOpenIcon, Trash2Icon, FileIcon } from "lucide-react"
+import { SaveIcon, FolderOpenIcon, Trash2Icon, FileIcon, FilePlusIcon } from "lucide-react"
 import { toast } from "sonner"
 import { LocalStorageAdapter } from "@/lib/storage"
 import type { Scenario, Recipient } from "@/lib/storage/types"
@@ -34,6 +34,8 @@ interface ScenarioManagerProps {
   onScenarioChange: (id: string | null) => void
   formState: ScenarioFormState
   onLoadScenario: (scenario: Scenario) => void
+  hasValidationErrors?: boolean
+  onNewScenario?: () => void
 }
 
 const adapter = new LocalStorageAdapter()
@@ -43,6 +45,8 @@ export function ScenarioManager({
   onScenarioChange,
   formState,
   onLoadScenario,
+  hasValidationErrors = false,
+  onNewScenario,
 }: ScenarioManagerProps) {
   const [scenarios, setScenarios] = React.useState<Scenario[]>([])
   const [scenarioName, setScenarioName] = React.useState("")
@@ -67,9 +71,23 @@ export function ScenarioManager({
     }
   }, [currentScenarioId])
 
+  const handleNewScenario = () => {
+    adapter.setActiveScenarioId(null)
+    onScenarioChange(null)
+    setScenarioName("")
+    if (onNewScenario) {
+      onNewScenario()
+    }
+  }
+
   const handleSave = () => {
     if (!scenarioName.trim()) {
       toast.error("Please enter a scenario name")
+      return
+    }
+
+    if (hasValidationErrors) {
+      toast.warning("Please fix all validation errors before saving")
       return
     }
 
@@ -160,6 +178,12 @@ export function ScenarioManager({
             <SaveIcon data-icon="inline-start" />
             Save Scenario
           </Button>
+          {onNewScenario && (
+            <Button variant="outline" onClick={handleNewScenario}>
+              <FilePlusIcon data-icon="inline-start" />
+              New Scenario
+            </Button>
+          )}
         </div>
 
         {/* Saved Scenarios List */}

@@ -83,7 +83,7 @@ export function SimulationParamsForm({
               max={20}
               step={0.1}
               placeholder="e.g. 3"
-              value={params.inflationRate || ""}
+              value={params.inflationRate ?? ""}
               onChange={(e) =>
                 handleNumberChange("inflationRate", e.target.value)
               }
@@ -109,7 +109,7 @@ export function SimulationParamsForm({
               max={100}
               step={0.5}
               placeholder="e.g. 15"
-              value={params.volatility || ""}
+              value={params.volatility ?? ""}
               onChange={(e) => handleNumberChange("volatility", e.target.value)}
               aria-invalid={!!errors.volatility}
               aria-describedby={
@@ -133,7 +133,7 @@ export function SimulationParamsForm({
               max={100000}
               step={100}
               placeholder="e.g. 1000"
-              value={params.numSimulations || ""}
+              value={params.numSimulations ?? ""}
               onChange={(e) =>
                 handleNumberChange("numSimulations", e.target.value, true)
               }

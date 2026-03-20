@@ -164,4 +164,55 @@ describe('projectWealth', () => {
     expect(result.yearByYear[0].cumulativeGifts).toBe(0)
     expect(result.yearByYear[3].cumulativeGifts).toBe(150_000)
   })
+
+  it('cumulative gifts stop incrementing when portfolio is drained to zero', () => {
+    // Portfolio of 100K with 80K annual gift
+    // Year 1: 100K * 1.074 = 107,400 - 80K = 27,400 (gift = 80K)
+    // Year 2: 27,400 * 1.074 = 29,428 - 80K = -50,572 → 0 (gift deducted but portfolio goes to zero)
+    // Year 3: portfolio is 0, no gift should be deducted, cumulative should NOT increase
+    const result = projectWealth(
+      defaultParams({
+        initialPortfolioValue: 100_000,
+        annualGiftAmount: 80_000,
+        years: 10,
+      })
+    )
+
+    // Find the year where portfolio first hits zero
+    let drainYear = -1
+    for (let i = 1; i < result.yearByYear.length; i++) {
+      if (result.yearByYear[i].nominalValue === 0 && drainYear === -1) {
+        drainYear = i
+      }
+    }
+    expect(drainYear).toBeGreaterThan(0)
+
+    // After the portfolio is drained, cumulative gifts should stop increasing
+    const giftsAtDrain = result.yearByYear[drainYear].cumulativeGifts
+    for (let i = drainYear + 1; i < result.yearByYear.length; i++) {
+      expect(result.yearByYear[i].cumulativeGifts).toBe(giftsAtDrain)
+    }
+  })
+
+  it('throws or normalizes when allocation weights do not sum to 1.0', () => {
+    // Allocation weights that don't sum to 1.0 should be handled
+    expect(() =>
+      projectWealth(
+        defaultParams({
+          allocation: { stocks: 0.50, bonds: 0.30, cash: 0.10 }, // sum = 0.90
+        })
+      )
+    ).toThrow()
+  })
+
+  it('accepts allocation weights that sum to approximately 1.0 (within tolerance)', () => {
+    // Slight rounding: 0.60 + 0.30 + 0.10 = 1.00 — should NOT throw
+    expect(() =>
+      projectWealth(
+        defaultParams({
+          allocation: { stocks: 0.60, bonds: 0.30, cash: 0.10 },
+        })
+      )
+    ).not.toThrow()
+  })
 })

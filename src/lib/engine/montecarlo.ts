@@ -104,6 +104,14 @@ export function runMonteCarloSimulation(
 
   const startTime = performance.now()
 
+  // Validate allocation weights sum to approximately 1.0
+  const weightSum = allocation.stocks + allocation.bonds + allocation.cash
+  if (Math.abs(weightSum - 1.0) > 0.01) {
+    throw new Error(
+      `Portfolio allocation weights must sum to 1.0 (got ${weightSum.toFixed(4)})`
+    )
+  }
+
   // Create PRNG
   const seed = params.seed ?? Math.floor(Math.random() * 2147483647)
   const rand = mulberry32(seed)

@@ -37,6 +37,14 @@ export function projectWealth(params: ProjectionParams): ProjectionResult {
     years,
   } = params
 
+  // Validate allocation weights sum to approximately 1.0
+  const weightSum = allocation.stocks + allocation.bonds + allocation.cash
+  if (Math.abs(weightSum - 1.0) > 0.01) {
+    throw new Error(
+      `Portfolio allocation weights must sum to 1.0 (got ${weightSum.toFixed(4)})`
+    )
+  }
+
   // Compute the blended annual return from allocation weights and expected returns
   const blendedReturn =
     allocation.stocks * expectedReturns.stocks +
@@ -61,15 +69,15 @@ export function projectWealth(params: ProjectionParams): ProjectionResult {
       // Apply blended return
       nominalValue *= 1 + blendedReturn
 
-      // Deduct annual gift
+      // Deduct annual gift (only if portfolio has funds)
       nominalValue -= annualGiftAmount
 
       // Floor at zero
       if (nominalValue < 0) nominalValue = 0
-    }
 
-    // Track cumulative gifts
-    cumulativeGifts += annualGiftAmount
+      // Track cumulative gifts — only count when portfolio had funds to give
+      cumulativeGifts += annualGiftAmount
+    }
 
     // Compute real (inflation-adjusted) value
     const inflationFactor = Math.pow(1 + inflationRate, y)

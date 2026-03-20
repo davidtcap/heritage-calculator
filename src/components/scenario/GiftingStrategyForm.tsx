@@ -128,7 +128,7 @@ export function GiftingStrategyForm({
               min={0}
               step={1000}
               placeholder="e.g. 19000"
-              value={strategy.annualExclusion || ""}
+              value={strategy.annualExclusion ?? ""}
               onChange={(e) =>
                 handleNumberChange("annualExclusion", e.target.value)
               }
@@ -153,7 +153,7 @@ export function GiftingStrategyForm({
               min={0}
               step={100000}
               placeholder="e.g. 13990000"
-              value={strategy.lifetimeExemption || ""}
+              value={strategy.lifetimeExemption ?? ""}
               onChange={(e) =>
                 handleNumberChange("lifetimeExemption", e.target.value)
               }
@@ -184,7 +184,7 @@ export function GiftingStrategyForm({
               max={2100}
               step={1}
               placeholder="e.g. 2025"
-              value={strategy.startYear || ""}
+              value={strategy.startYear ?? ""}
               onChange={(e) =>
                 handleNumberChange("startYear", e.target.value, true)
               }
@@ -210,7 +210,7 @@ export function GiftingStrategyForm({
               max={2100}
               step={1}
               placeholder="e.g. 2045"
-              value={strategy.endYear || ""}
+              value={strategy.endYear ?? ""}
               onChange={(e) =>
                 handleNumberChange("endYear", e.target.value, true)
               }

@@ -115,7 +115,7 @@ export function DonorProfileForm({ donor, onChange, errors }: DonorProfileFormPr
               max={120}
               step={1}
               placeholder="e.g. 55"
-              value={donor.age || ""}
+              value={donor.age ?? ""}
               onChange={(e) => handleNumberChange("age", e.target.value, true)}
               aria-invalid={!!errors.age}
               aria-describedby={errors.age ? "donor-age-error" : undefined}
@@ -163,7 +163,7 @@ export function DonorProfileForm({ donor, onChange, errors }: DonorProfileFormPr
               min={0}
               step={1000}
               placeholder="e.g. 10000000"
-              value={donor.netWorth || ""}
+              value={donor.netWorth ?? ""}
               onChange={(e) => handleNumberChange("netWorth", e.target.value)}
               aria-invalid={!!errors.netWorth}
               aria-describedby={errors.netWorth ? "donor-net-worth-error" : undefined}
@@ -184,7 +184,7 @@ export function DonorProfileForm({ donor, onChange, errors }: DonorProfileFormPr
               min={0}
               step={1000}
               placeholder="e.g. 2000000"
-              value={donor.costBasis || ""}
+              value={donor.costBasis ?? ""}
               onChange={(e) => handleNumberChange("costBasis", e.target.value)}
               aria-invalid={!!errors.costBasis}
               aria-describedby={errors.costBasis ? "donor-cost-basis-error" : undefined}
@@ -206,7 +206,7 @@ export function DonorProfileForm({ donor, onChange, errors }: DonorProfileFormPr
               max={20}
               step={0.1}
               placeholder="e.g. 7"
-              value={donor.expectedReturn || ""}
+              value={donor.expectedReturn ?? ""}
               onChange={(e) => handleNumberChange("expectedReturn", e.target.value)}
               aria-invalid={!!errors.expectedReturn}
               aria-describedby={errors.expectedReturn ? "donor-expected-return-error" : undefined}
@@ -234,7 +234,7 @@ export function DonorProfileForm({ donor, onChange, errors }: DonorProfileFormPr
                 max={100}
                 step={1}
                 placeholder="e.g. 60"
-                value={donor.portfolioAllocation.stocks || ""}
+                value={donor.portfolioAllocation.stocks ?? ""}
                 onChange={(e) => handleAllocationChange("stocks", e.target.value)}
                 aria-invalid={!!errors.portfolioAllocation}
               />
@@ -250,7 +250,7 @@ export function DonorProfileForm({ donor, onChange, errors }: DonorProfileFormPr
                 max={100}
                 step={1}
                 placeholder="e.g. 30"
-                value={donor.portfolioAllocation.bonds || ""}
+                value={donor.portfolioAllocation.bonds ?? ""}
                 onChange={(e) => handleAllocationChange("bonds", e.target.value)}
                 aria-invalid={!!errors.portfolioAllocation}
               />
@@ -266,7 +266,7 @@ export function DonorProfileForm({ donor, onChange, errors }: DonorProfileFormPr
                 max={100}
                 step={1}
                 placeholder="e.g. 10"
-                value={donor.portfolioAllocation.cash || ""}
+                value={donor.portfolioAllocation.cash ?? ""}
                 onChange={(e) => handleAllocationChange("cash", e.target.value)}
                 aria-invalid={!!errors.portfolioAllocation}
               />

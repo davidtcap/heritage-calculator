@@ -244,4 +244,28 @@ describe('runMonteCarloSimulation', () => {
     expect(elapsed).toBeLessThan(2000)
     expect(result.metadata.elapsedMs).toBeLessThan(2000)
   })
+
+  it('throws or normalizes when allocation weights do not sum to 1.0', () => {
+    expect(() =>
+      runMonteCarloSimulation(
+        defaultParams({
+          allocation: { stocks: 0.50, bonds: 0.30, cash: 0.10 }, // sum = 0.90
+          numSimulations: 10,
+          years: 5,
+        })
+      )
+    ).toThrow()
+  })
+
+  it('accepts allocation weights that sum to approximately 1.0 (within tolerance)', () => {
+    expect(() =>
+      runMonteCarloSimulation(
+        defaultParams({
+          allocation: { stocks: 0.60, bonds: 0.30, cash: 0.10 },
+          numSimulations: 10,
+          years: 5,
+        })
+      )
+    ).not.toThrow()
+  })
 })

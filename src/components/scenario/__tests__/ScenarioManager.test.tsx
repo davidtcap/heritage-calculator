@@ -10,6 +10,7 @@ vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
     error: vi.fn(),
+    warning: vi.fn(),
   },
   Toaster: () => null,
 }))
@@ -478,6 +479,115 @@ describe('ScenarioManager', () => {
       )
 
       expect(screen.getByText(/no saved scenarios/i)).toBeInTheDocument()
+    })
+  })
+
+  describe('Validation gate', () => {
+    it('shows a warning toast and prevents save when hasValidationErrors is true', async () => {
+      const user = userEvent.setup()
+      const { toast } = await import('sonner')
+
+      render(
+        <ScenarioManager
+          currentScenarioId={null}
+          onScenarioChange={() => {}}
+          formState={defaultFormState}
+          onLoadScenario={() => {}}
+          hasValidationErrors={true}
+        />
+      )
+
+      const nameInput = screen.getByPlaceholderText(/scenario name/i)
+      await user.type(nameInput, 'Bad Scenario')
+
+      const saveButton = screen.getByRole('button', { name: /save scenario/i })
+      await user.click(saveButton)
+
+      expect(toast.warning).toHaveBeenCalledWith(
+        expect.stringMatching(/validation/i)
+      )
+      expect(toast.success).not.toHaveBeenCalled()
+      expect(adapter.getScenarios()).toHaveLength(0)
+    })
+
+    it('allows save when hasValidationErrors is false', async () => {
+      const user = userEvent.setup()
+      const { toast } = await import('sonner')
+
+      render(
+        <ScenarioManager
+          currentScenarioId={null}
+          onScenarioChange={() => {}}
+          formState={defaultFormState}
+          onLoadScenario={() => {}}
+          hasValidationErrors={false}
+        />
+      )
+
+      const nameInput = screen.getByPlaceholderText(/scenario name/i)
+      await user.type(nameInput, 'Good Scenario')
+
+      const saveButton = screen.getByRole('button', { name: /save scenario/i })
+      await user.click(saveButton)
+
+      expect(toast.success).toHaveBeenCalled()
+      expect(adapter.getScenarios()).toHaveLength(1)
+    })
+  })
+
+  describe('New Scenario button', () => {
+    it('renders New Scenario button when onNewScenario is provided', () => {
+      render(
+        <ScenarioManager
+          currentScenarioId={null}
+          onScenarioChange={() => {}}
+          formState={defaultFormState}
+          onLoadScenario={() => {}}
+          onNewScenario={() => {}}
+        />
+      )
+
+      expect(screen.getByRole('button', { name: /new scenario/i })).toBeInTheDocument()
+    })
+
+    it('does not render New Scenario button when onNewScenario is not provided', () => {
+      render(
+        <ScenarioManager
+          currentScenarioId={null}
+          onScenarioChange={() => {}}
+          formState={defaultFormState}
+          onLoadScenario={() => {}}
+        />
+      )
+
+      expect(screen.queryByRole('button', { name: /new scenario/i })).not.toBeInTheDocument()
+    })
+
+    it('clears active scenario and calls onNewScenario and onScenarioChange(null)', async () => {
+      const user = userEvent.setup()
+      const onNewScenario = vi.fn()
+      const onScenarioChange = vi.fn()
+
+      const scenario = createTestScenario({ id: 's1', name: 'Existing' })
+      adapter.saveScenario(scenario)
+      adapter.setActiveScenarioId('s1')
+
+      render(
+        <ScenarioManager
+          currentScenarioId="s1"
+          onScenarioChange={onScenarioChange}
+          formState={defaultFormState}
+          onLoadScenario={() => {}}
+          onNewScenario={onNewScenario}
+        />
+      )
+
+      const newButton = screen.getByRole('button', { name: /new scenario/i })
+      await user.click(newButton)
+
+      expect(onNewScenario).toHaveBeenCalled()
+      expect(onScenarioChange).toHaveBeenCalledWith(null)
+      expect(adapter.getActiveScenarioId()).toBeNull()
     })
   })
 })

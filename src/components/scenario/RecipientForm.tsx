@@ -204,7 +204,7 @@ export function RecipientForm({
                 max={120}
                 step={1}
                 placeholder="e.g. 25"
-                value={formData.age || ""}
+                value={formData.age ?? ""}
                 onChange={(e) => handleNumberChange("age", e.target.value, true)}
                 aria-invalid={!!errors.age}
                 aria-describedby={errors.age ? "recipient-age-error" : undefined}
@@ -225,7 +225,7 @@ export function RecipientForm({
                 min={0}
                 step={1000}
                 placeholder="e.g. 75000"
-                value={formData.annualIncome || ""}
+                value={formData.annualIncome ?? ""}
                 onChange={(e) => handleNumberChange("annualIncome", e.target.value)}
                 aria-invalid={!!errors.annualIncome}
                 aria-describedby={
@@ -275,7 +275,7 @@ export function RecipientForm({
                 min={0}
                 step={1000}
                 placeholder="e.g. 50000"
-                value={formData.existingAssets || ""}
+                value={formData.existingAssets ?? ""}
                 onChange={(e) =>
                   handleNumberChange("existingAssets", e.target.value)
                 }
@@ -300,7 +300,7 @@ export function RecipientForm({
                 min={0}
                 step={1000}
                 placeholder="e.g. 19000"
-                value={formData.annualGiftAmount || ""}
+                value={formData.annualGiftAmount ?? ""}
                 onChange={(e) =>
                   handleNumberChange("annualGiftAmount", e.target.value)
                 }

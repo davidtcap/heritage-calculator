@@ -21,6 +21,7 @@ import type {
 } from "@/components/scenario"
 import type { Recipient } from "@/lib/storage/types"
 import type { Scenario } from "@/lib/storage/types"
+import { LocalStorageAdapter } from "@/lib/storage"
 
 const currentYear = new Date().getFullYear()
 
@@ -46,6 +47,8 @@ const defaultSimParams: SimulationParams = {
   numSimulations: 1000,
 }
 
+const adapter = new LocalStorageAdapter()
+
 export default function ScenarioBuilderPage() {
   const [currentScenarioId, setCurrentScenarioId] = React.useState<string | null>(null)
   const [donor, setDonor] = React.useState<DonorProfile>(defaultDonor)
@@ -55,6 +58,30 @@ export default function ScenarioBuilderPage() {
   const [strategyErrors, setStrategyErrors] = React.useState<GiftingStrategyErrors>({})
   const [simParams, setSimParams] = React.useState<SimulationParams>(defaultSimParams)
   const [simParamsErrors, setSimParamsErrors] = React.useState<SimulationParamsErrors>({})
+
+  // Auto-restore active scenario on mount
+  React.useEffect(() => {
+    const activeId = adapter.getActiveScenarioId()
+    if (activeId) {
+      const scenario = adapter.getScenario(activeId)
+      if (scenario) {
+        setCurrentScenarioId(scenario.id)
+        setDonor(scenario.donor)
+        setRecipients(scenario.recipients)
+        setStrategy(scenario.giftingStrategy)
+        setSimParams(scenario.simulationParams)
+      }
+    }
+  }, [])
+
+  // Compute whether any validation errors exist
+  const hasValidationErrors = React.useMemo(() => {
+    return (
+      Object.keys(donorErrors).length > 0 ||
+      Object.keys(strategyErrors).length > 0 ||
+      Object.keys(simParamsErrors).length > 0
+    )
+  }, [donorErrors, strategyErrors, simParamsErrors])
 
   const handleDonorChange = (newDonor: DonorProfile) => {
     setDonor(newDonor)
@@ -84,6 +111,16 @@ export default function ScenarioBuilderPage() {
     setSimParamsErrors({})
   }
 
+  const handleNewScenario = () => {
+    setDonor(defaultDonor)
+    setDonorErrors({})
+    setRecipients([])
+    setStrategy(defaultStrategy)
+    setStrategyErrors({})
+    setSimParams(defaultSimParams)
+    setSimParamsErrors({})
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -103,6 +140,8 @@ export default function ScenarioBuilderPage() {
           simParams,
         }}
         onLoadScenario={handleLoadScenario}
+        hasValidationErrors={hasValidationErrors}
+        onNewScenario={handleNewScenario}
       />
 
       <DonorProfileForm
