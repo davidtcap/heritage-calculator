@@ -131,3 +131,89 @@ export interface NetGiftBenefitResult {
   marginalEstateTaxRate: number
   effectiveCapitalGainsRate: number
 }
+
+// ────────────────────────────────────────────────
+// Monte Carlo Simulation Types
+// ────────────────────────────────────────────────
+
+/** Portfolio allocation weights (must sum to 1.0) */
+export interface PortfolioAllocation {
+  stocks: number // weight 0–1 (e.g. 0.60 for 60%)
+  bonds: number
+  cash: number
+}
+
+/** Expected return rates per asset class (annualized, decimal) */
+export interface AssetReturns {
+  stocks: number // e.g. 0.10 for 10%
+  bonds: number
+  cash: number
+}
+
+/** Volatility (standard deviation) per asset class (annualized, decimal) */
+export interface AssetVolatility {
+  stocks: number // e.g. 0.15 for 15%
+  bonds: number
+  cash: number
+}
+
+/** Parameters for the Monte Carlo simulation engine */
+export interface MonteCarloParams {
+  initialPortfolioValue: number
+  allocation: PortfolioAllocation
+  expectedReturns: AssetReturns
+  volatility: AssetVolatility
+  inflationRate: number // annual inflation, decimal (e.g. 0.03 for 3%)
+  annualGiftAmount: number // total gifts deducted each year
+  years: number // projection horizon
+  numSimulations: number // default 1000
+  seed?: number // optional seed for reproducibility
+}
+
+/** Percentile data for a single year across all simulations */
+export interface YearPercentiles {
+  year: number // 0-based year index (0 = initial)
+  p10: number
+  p25: number
+  p50: number
+  p75: number
+  p90: number
+  mean: number
+}
+
+/** Full result of a Monte Carlo simulation run */
+export interface MonteCarloResult {
+  percentiles: YearPercentiles[] // one entry per year (years + 1 entries including year 0)
+  metadata: {
+    numSimulations: number
+    years: number
+    elapsedMs: number
+  }
+}
+
+// ────────────────────────────────────────────────
+// Deterministic Projection Types
+// ────────────────────────────────────────────────
+
+/** Parameters for deterministic wealth projection */
+export interface ProjectionParams {
+  initialPortfolioValue: number
+  allocation: PortfolioAllocation
+  expectedReturns: AssetReturns
+  inflationRate: number
+  annualGiftAmount: number
+  years: number
+}
+
+/** A single year in the deterministic projection */
+export interface ProjectionYearData {
+  year: number // 0-based index
+  nominalValue: number // portfolio value in nominal terms
+  realValue: number // portfolio value adjusted for inflation
+  cumulativeGifts: number // total gifts made up to this year
+}
+
+/** Full deterministic projection result */
+export interface ProjectionResult {
+  yearByYear: ProjectionYearData[]
+}
