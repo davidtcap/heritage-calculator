@@ -8,8 +8,22 @@ import {
   DashboardCards,
   EmptyDashboard,
   computeDashboardMetrics,
+  computeDashboardChartData,
 } from '@/components/dashboard'
 import type { DashboardMetrics } from '@/components/dashboard'
+import type { DashboardChartData } from '@/components/dashboard'
+import {
+  WealthProjectionChart,
+  EstateTaxAreaChart,
+  TaxBracketBarChart,
+} from '@/components/charts'
+import { useTheme } from '@/components/layout/ThemeProvider'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 
 const storage = new LocalStorageAdapter()
 
@@ -136,6 +150,14 @@ export default function DashboardPage() {
     [activeScenario]
   )
 
+  const chartData: DashboardChartData | null = useMemo(
+    () => (activeScenario ? computeDashboardChartData(activeScenario) : null),
+    [activeScenario]
+  )
+
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark'
+
   const handleScenarioChange = useCallback((scenarioId: string) => {
     setActiveId(scenarioId)
   }, [])
@@ -179,6 +201,47 @@ export default function DashboardPage() {
       ) : (
         <p className="text-muted-foreground">Select a scenario to view metrics.</p>
       )}
+
+      {/* Charts Section */}
+      <div className="grid gap-6 grid-cols-1">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Wealth Projection</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <WealthProjectionChart
+              giftProjection={chartData?.giftProjection ?? null}
+              noGiftProjection={chartData?.noGiftProjection ?? null}
+              startYear={chartData?.startYear ?? new Date().getFullYear()}
+              isDark={isDark}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Estate Tax Comparison</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <EstateTaxAreaChart
+              data={chartData?.estateTaxData ?? null}
+              isDark={isDark}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Tax Bracket Comparison</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <TaxBracketBarChart
+              data={chartData?.taxBracketData ?? null}
+              isDark={isDark}
+            />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }
