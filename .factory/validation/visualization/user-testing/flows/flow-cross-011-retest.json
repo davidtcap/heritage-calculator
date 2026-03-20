@@ -1,0 +1,72 @@
+{
+  "groupId": "cross-011-retest",
+  "testedAt": "2026-03-20T00:00:00.000Z",
+  "isolation": {
+    "appUrl": "http://localhost:3000",
+    "browserSession": "cross011-retest",
+    "testUser": "retest-cross011@test.com",
+    "dataIsolation": "Fresh localStorage per browser session"
+  },
+  "toolsUsed": ["agent-browser"],
+  "assertions": [
+    {
+      "id": "VAL-CROSS-011",
+      "title": "Empty dashboard to populated transition",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to http://localhost:3000",
+          "expected": "Landing page with Sign Up and Log In links",
+          "observed": "Landing page displayed with Sign Up and Log In links"
+        },
+        {
+          "action": "Click Sign Up, fill email (retest-cross011@test.com) and password (testpass123), submit",
+          "expected": "Redirect to /dashboard",
+          "observed": "Redirected to /dashboard after sign-up"
+        },
+        {
+          "action": "Verify empty dashboard state",
+          "expected": "Empty state with 'No Scenarios Yet' message and CTA to create scenario",
+          "observed": "Dashboard shows 'No Scenarios Yet' with a 'Create a Scenario' CTA button"
+        },
+        {
+          "action": "Navigate to Scenario Builder via sidebar link",
+          "expected": "Scenario Builder form loads",
+          "observed": "Scenario Builder form loaded with all donor profile, recipient, and strategy fields"
+        },
+        {
+          "action": "Fill donor profile: Name='Retest Scenario', Age=65, Net Worth=5000000, Cost Basis=2000000, Stocks=60, Bonds=30, Cash=10, Expected Return=7, Filing Status=Single",
+          "expected": "All fields populated",
+          "observed": "All fields successfully filled"
+        },
+        {
+          "action": "Add recipient: Name='Child One', Relationship=Child, Age=35, Annual Income=80000, Filing Status=Single, Existing Assets=50000, Annual Gift Amount=19000",
+          "expected": "Recipient added to list",
+          "observed": "Recipient 'Child One' appeared in list with Edit and Remove buttons"
+        },
+        {
+          "action": "Click 'Save Scenario'",
+          "expected": "Scenario saved, confirmation shown",
+          "observed": "Scenario saved successfully - 'Load Retest Scenario' and 'Delete Retest Scenario' buttons appeared"
+        },
+        {
+          "action": "Click 'Dashboard' link in sidebar (client-side navigation, NOT full page reload)",
+          "expected": "Dashboard shows populated cards and charts immediately without manual refresh",
+          "observed": "Dashboard immediately displayed populated summary cards (Current Estate Value: $5,000,000, Projected Estate Tax: $0, Tax Savings from Gifting: $0, Optimal Annual Gift: $19,000, Lifetime Exemption Used: $0, Remaining Exemption: $13,990,000) and all charts (Wealth Projection, Estate Tax Comparison, Tax Bracket Comparison, Monte Carlo Simulation) with data"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "visualization/cross-011/VAL-CROSS-011-empty-state-with-cta.png",
+          "visualization/cross-011/VAL-CROSS-011-populated-after-creation.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Client-side navigation via Next.js Link component (no full page reload)"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [],
+  "blockers": [],
+  "summary": "Tested 1 assertion: 1 passed. VAL-CROSS-011 (Empty dashboard to populated transition) PASSES. The fix (shared useScenarioStore hook) successfully resolves the prior failure. After creating a scenario in the Scenario Builder and navigating to the Dashboard via the sidebar link (client-side navigation), the dashboard immediately displays populated summary cards and all charts with data — no full page reload required."
+}
