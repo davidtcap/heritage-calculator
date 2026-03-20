@@ -1,0 +1,86 @@
+{
+  "groupId": "recipient-management",
+  "testedAt": "2026-03-19T00:00:00Z",
+  "isolation": {
+    "appUrl": "http://localhost:3000",
+    "browserSession": "76ec3a296555__recip",
+    "credentials": {
+      "email": "recip-test@heritage.test",
+      "password": "password123"
+    }
+  },
+  "toolsUsed": ["agent-browser"],
+  "assertions": {
+    "VAL-SCEN-006": {
+      "status": "pass",
+      "reason": "Clicking 'Add Recipient' opens a dialog with Name, Relationship (child/grandchild), Age, Annual Income, Filing Status, Existing Assets, and Annual Gift Amount fields. Submitting with empty required fields (Name, Age) shows inline validation errors: 'Name is required' and 'Age must be a positive integer between 1 and 120'.",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-006-recipient-form.png",
+        "engine/recipient-management/VAL-SCEN-006-validation-errors.png"
+      ]
+    },
+    "VAL-SCEN-007": {
+      "status": "pass",
+      "reason": "After filling valid recipient data (Alice Smith, child, age 30, income $75,000, single, assets $50,000, gift $19,000) and clicking 'Add Recipient', the recipient appeared in the list showing 'Alice Smith', 'Child · Age 30', 'Income: $75,000 · Single', 'Assets: $50,000', 'Gift: $19,000/yr' with Edit and Remove buttons.",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-007-recipient-in-list.png"
+      ]
+    },
+    "VAL-SCEN-008": {
+      "status": "pass",
+      "reason": "Clicking the Edit button on Alice Smith opened a dialog titled 'Edit Recipient' with all fields pre-populated: Name='Alice Smith', Relationship='child', Age=30, Annual Income=75000, Filing Status='single', Existing Assets=50000, Annual Gift Amount=19000. The submit button reads 'Update Recipient'.",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-008-edit-form-prefilled.png"
+      ]
+    },
+    "VAL-SCEN-009": {
+      "status": "pass",
+      "reason": "Clicking 'Remove Alice Smith' showed a confirmation dialog: 'Remove Recipient - Are you sure you want to remove Alice Smith? This action cannot be undone.' with Cancel and Remove buttons. Clicking Cancel preserved Alice in the list. Clicking Remove again and confirming successfully removed Alice (empty state shown).",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-009-confirmation-dialog.png",
+        "engine/recipient-management/VAL-SCEN-009-after-removal.png"
+      ]
+    },
+    "VAL-SCEN-010": {
+      "status": "pass",
+      "reason": "With no recipients added, the Recipients section shows 'No recipients yet — add one to get started' with a person icon and an '+ Add Recipient' button.",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-010-empty-recipients-state.png",
+        "engine/recipient-management/VAL-SCEN-010-empty-recipients-scrolled.png"
+      ]
+    },
+    "VAL-SCEN-011": {
+      "status": "pass",
+      "reason": "Two recipients (Alice Smith with $15,000/yr gift, Bob Smith with $25,000/yr gift) are displayed with independently configurable gift amounts visible in their cards. Different amounts are set for different recipients.",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-011-gift-amounts-per-recipient.png"
+      ]
+    },
+    "VAL-SCEN-012": {
+      "status": "pass",
+      "reason": "When Bob Smith's gift amount ($25,000) exceeds the annual exclusion ($19,000), a warning appears in the Gifting Strategy section: 'Gift Amount Exceeds Annual Exclusion - Bob Smith's gift of $25,000 exceeds the annual exclusion of $19,000. The excess ($6,000) counts against the lifetime exemption.'",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-011-gift-amounts-per-recipient.png"
+      ]
+    },
+    "VAL-SCEN-013": {
+      "status": "pass",
+      "reason": "Gifting Strategy section shows configurable Gift Start Year (2026) and Gift End Year (2046). Setting Gift End Year to 2020 (less than start year 2026) triggers validation error: 'End year must be greater than or equal to start year'.",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-013-year-config.png",
+        "engine/recipient-management/VAL-SCEN-013-invalid-range-error.png"
+      ]
+    },
+    "VAL-SCEN-017": {
+      "status": "pass",
+      "reason": "Successfully added 10 recipients (Alice, Bob, Carol, David, Eve, Frank, Grace, Henry, Iris, Jack Smith) to a single scenario. All appear in the list with individual details and edit/remove controls. After 10 recipients, the message 'Maximum of 10 recipients reached.' is displayed and the Add Recipient button is removed.",
+      "evidence": [
+        "engine/recipient-management/VAL-SCEN-017-multiple-recipients-list.png",
+        "engine/recipient-management/VAL-SCEN-017-multiple-recipients-list-2.png"
+      ]
+    }
+  },
+  "frictions": [],
+  "blockers": [],
+  "summary": "Tested 9 assertions: all 9 passed. Recipient management CRUD (add, edit, remove), validation, empty state, gift configuration, annual exclusion warnings, year validation, and 10-recipient maximum all working correctly."
+}

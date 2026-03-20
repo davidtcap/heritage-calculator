@@ -49,6 +49,10 @@ Testing surface, validation approach, and resource cost classification.
 - Save screenshots to the evidence directory provided in your prompt.
 - Name screenshots descriptively (e.g., `landing-page.png`, `signup-validation-errors.png`).
 
+### Known Frictions (Engine Milestone)
+- **Scenario saves despite validation errors:** The scenario builder allows saving even when validation errors are present. A "Scenario saved successfully" toast appears alongside red validation errors. This is a UX concern but not a blocker — the form still correctly validates inputs and shows errors.
+- **Creating multiple scenarios:** To create a second scenario, the active scenario ID must be cleared first (via "New Scenario" button or clearing localStorage). Otherwise, saving overwrites the current active scenario.
+
 ### Known Gotchas
 - Button component is a client component — if a test finds server component buttons, they may use raw `<button>` tags.
 - Dark mode uses `.dark` class on `<html>` element.

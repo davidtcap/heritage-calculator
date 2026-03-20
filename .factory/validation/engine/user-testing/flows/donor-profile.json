@@ -1,0 +1,52 @@
+{
+  "groupId": "donor-profile",
+  "testedAt": "2026-03-19T00:00:00.000Z",
+  "isolation": {
+    "appUrl": "http://localhost:3000",
+    "browserSession": "76ec3a296555__donor",
+    "authEmail": "donor-test@example.com"
+  },
+  "toolsUsed": ["agent-browser"],
+  "assertions": {
+    "VAL-SCEN-001": {
+      "status": "pass",
+      "reason": "New scenario form shows all donor fields empty with placeholder hints (e.g. 'e.g. 55' for age, 'e.g. 10000000' for net worth). Filing status defaults to 'single'. Gifting strategy fields have sensible defaults (Annual Exclusion: $19,000, Lifetime Exemption: $13,990,000, Start Year: 2026, End Year: 2046). Simulation params default to Inflation 3%, Volatility 15%, 1000 simulations. No stale data from other scenarios pre-populated.",
+      "evidence": ["engine/donor-profile/VAL-SCEN-001-new-scenario-form.png"]
+    },
+    "VAL-SCEN-002": {
+      "status": "pass",
+      "reason": "Age field with value 0 shows validation error: 'Age must be a positive integer between 1 and 120'. Age 150 (>120) also shows the same error. Valid age 55 is accepted with no error displayed. The field uses spinbutton input type preventing non-numeric input.",
+      "evidence": ["engine/donor-profile/VAL-SCEN-002-age-zero-attempt.png", "engine/donor-profile/VAL-SCEN-002-age-validation-error.png"]
+    },
+    "VAL-SCEN-003": {
+      "status": "pass",
+      "reason": "Net worth field with value -5000000 shows validation error: 'Net worth must be a non-negative number'. Zero (0) is accepted with no error. Positive value (5000000) is accepted. The field uses spinbutton input type preventing non-numeric input.",
+      "evidence": ["engine/donor-profile/VAL-SCEN-003-net-worth-validation-error.png"]
+    },
+    "VAL-SCEN-004": {
+      "status": "pass",
+      "reason": "Portfolio allocation fields (stocks, bonds, cash) summing to 90% (50+30+10) shows error: 'Portfolio allocation must sum to 100% (currently 90.0%)'. Fields with red borders. When set to 60+30+10=100%, error clears. Empty fields (sum=0%) also shows error: 'Portfolio allocation must sum to 100% (currently 0.0%)'.",
+      "evidence": ["engine/donor-profile/VAL-SCEN-004-allocation-sum-error.png"]
+    },
+    "VAL-SCEN-005": {
+      "status": "pass",
+      "reason": "Filing status dropdown (combobox) contains 'Single' and 'Married' options. Single is selected by default with a checkmark. Dropdown opens on click and shows both options clearly.",
+      "evidence": ["engine/donor-profile/VAL-SCEN-005-filing-status-dropdown.png"]
+    },
+    "VAL-SCEN-020": {
+      "status": "pass",
+      "reason": "Cost Basis / Unrealized Gains ($) field exists in the donor profile section. Negative value (-100000) shows error: 'Cost basis must be a non-negative number'. Value exceeding net worth (10000000 vs net worth 5000000) shows error: 'Cost basis cannot exceed net worth'. Valid value (2000000) is accepted with no error.",
+      "evidence": ["engine/donor-profile/VAL-SCEN-020-cost-basis-field.png", "engine/donor-profile/VAL-SCEN-020-validation-error.png"]
+    },
+    "VAL-SCEN-021": {
+      "status": "pass",
+      "reason": "Expected Annual Return (%) field rejects negative values (-5) with error: 'Expected return must be between 1% and 20%'. Extreme value (50%) also rejected with same error. Value of 25% (>20%) rejected. Valid value (7%) accepted with no error. Empty field also shows validation error.",
+      "evidence": ["engine/donor-profile/VAL-SCEN-021-return-rate-validation.png"]
+    }
+  },
+  "frictions": [
+    "Validation errors are displayed on save but the scenario is still saved to localStorage despite validation failures. The form shows 'Scenario saved successfully' toast even when validation errors are present. This could confuse users into thinking invalid data is acceptable."
+  ],
+  "blockers": [],
+  "summary": "Tested 7 assertions: all 7 passed. VAL-SCEN-001 (default form), VAL-SCEN-002 (age validation), VAL-SCEN-003 (net worth validation), VAL-SCEN-004 (allocation sum), VAL-SCEN-005 (filing status dropdown), VAL-SCEN-020 (cost basis validation), VAL-SCEN-021 (return rate validation). One friction noted: scenarios save despite validation errors."
+}

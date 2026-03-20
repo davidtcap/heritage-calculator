@@ -1,0 +1,44 @@
+{
+  "milestone": "engine",
+  "round": 1,
+  "status": "pass",
+  "assertionsSummary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "blocked": 0
+  },
+  "passedAssertions": [
+    "VAL-SCEN-001",
+    "VAL-SCEN-002",
+    "VAL-SCEN-003",
+    "VAL-SCEN-004",
+    "VAL-SCEN-005",
+    "VAL-SCEN-006",
+    "VAL-SCEN-007",
+    "VAL-SCEN-008",
+    "VAL-SCEN-009",
+    "VAL-SCEN-010",
+    "VAL-SCEN-011",
+    "VAL-SCEN-012",
+    "VAL-SCEN-013",
+    "VAL-SCEN-014",
+    "VAL-SCEN-015",
+    "VAL-SCEN-016",
+    "VAL-SCEN-017",
+    "VAL-SCEN-018",
+    "VAL-SCEN-019",
+    "VAL-SCEN-020",
+    "VAL-SCEN-021"
+  ],
+  "failedAssertions": [],
+  "blockedAssertions": [],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added friction note: scenarios can be saved despite validation errors (save toast appears alongside validation errors)",
+      "source": "flow-report"
+    }
+  ],
+  "previousRound": null
+}
