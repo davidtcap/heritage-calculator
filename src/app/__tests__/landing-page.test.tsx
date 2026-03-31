@@ -20,18 +20,11 @@ describe('Landing Page', () => {
     expect(screen.getByText(/gift tax strategy/i)).toBeInTheDocument()
   })
 
-  it('renders Sign Up CTA button', () => {
+  it('renders Get Started CTA button linking to dashboard', () => {
     render(<LandingPage />)
-    const signUpLink = screen.getByRole('link', { name: /sign up/i })
-    expect(signUpLink).toBeInTheDocument()
-    expect(signUpLink).toHaveAttribute('href', '/signup')
-  })
-
-  it('renders Log In CTA button', () => {
-    render(<LandingPage />)
-    const loginLink = screen.getByRole('link', { name: /log in/i })
-    expect(loginLink).toBeInTheDocument()
-    expect(loginLink).toHaveAttribute('href', '/login')
+    const getStartedLink = screen.getByRole('link', { name: /get started/i })
+    expect(getStartedLink).toBeInTheDocument()
+    expect(getStartedLink).toHaveAttribute('href', '/dashboard')
   })
 
   it('renders feature highlights', () => {

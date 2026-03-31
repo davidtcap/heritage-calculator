@@ -3,7 +3,6 @@ import { render, screen, act } from '@testing-library/react'
 import { AppSidebar } from '../AppSidebar'
 import { ThemeProvider } from '../ThemeProvider'
 import { SidebarProvider } from '@/components/ui/sidebar'
-import { AuthProvider } from '@/lib/auth'
 
 // Mock next/navigation
 vi.mock('next/navigation', () => ({
@@ -22,13 +21,11 @@ vi.mock('@/hooks/use-mobile', () => ({
 
 function renderSidebar() {
   return render(
-    <AuthProvider>
-      <ThemeProvider>
-        <SidebarProvider>
-          <AppSidebar />
-        </SidebarProvider>
-      </ThemeProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <SidebarProvider>
+        <AppSidebar />
+      </SidebarProvider>
+    </ThemeProvider>
   )
 }
 
@@ -82,32 +79,9 @@ describe('AppSidebar', () => {
     expect(screen.getByRole('button', { name: /toggle theme/i })).toBeInTheDocument()
   })
 
-  it('displays user email when logged in', async () => {
-    // Seed a session in localStorage
-    localStorage.setItem(
-      'heritage-calculator-session',
-      JSON.stringify({ userId: '1', email: 'test@example.com', createdAt: new Date().toISOString() })
-    )
-    renderSidebar()
-    // Wait for effect to run
-    await act(() => Promise.resolve())
-    expect(screen.getByText('test@example.com')).toBeInTheDocument()
-  })
-
-  it('renders logout button when logged in', async () => {
-    localStorage.setItem(
-      'heritage-calculator-session',
-      JSON.stringify({ userId: '1', email: 'test@example.com', createdAt: new Date().toISOString() })
-    )
+  it('does not show user email or logout button', async () => {
     renderSidebar()
     await act(() => Promise.resolve())
-    expect(screen.getByRole('button', { name: /log out/i })).toBeInTheDocument()
-  })
-
-  it('does not show user email or logout when not logged in', async () => {
-    renderSidebar()
-    await act(() => Promise.resolve())
-    expect(screen.queryByText('test@example.com')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /log out/i })).not.toBeInTheDocument()
   })
 })

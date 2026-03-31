@@ -11,19 +11,15 @@ Architectural decisions, patterns, and conventions for Heritage Calculator.
 ```
 src/
 ├── app/                    # Next.js App Router pages
-│   ├── layout.tsx          # Root layout (theme provider, sidebar)
-│   ├── page.tsx            # Landing page (public)
-│   ├── (auth)/             # Auth pages (public)
-│   │   ├── login/page.tsx
-│   │   └── signup/page.tsx
-│   └── (protected)/        # Protected pages (requires auth)
+│   ├── layout.tsx          # Root layout (theme provider)
+│   ├── page.tsx            # Landing page (entry point)
+│   └── (protected)/        # Main app pages (no auth required)
 │       ├── layout.tsx      # App shell with sidebar
 │       ├── dashboard/page.tsx
 │       ├── scenario-builder/page.tsx
 │       └── comparison/page.tsx
 ├── components/
 │   ├── layout/             # Sidebar, Header, ThemeToggle
-│   ├── auth/               # LoginForm, SignupForm
 │   ├── scenario/           # DonorForm, RecipientForm, RecipientList, GiftingStrategy
 │   ├── dashboard/          # MetricCard, ScenarioSelector
 │   └── charts/             # WealthProjection, EstateTax, TaxBracket, MonteCarlo, Comparison
@@ -36,13 +32,12 @@ src/
 │   ├── storage/            # Data persistence abstraction
 │   │   ├── types.ts        # Storage interface (Scenario, Recipient, StorageAdapter)
 │   │   └── local-storage-adapter.ts # localStorage implementation
-│   └── auth/               # Mock auth utilities
 └── hooks/                  # Custom React hooks
 ```
 
 ## Layout Details
 
-- **Protected layout nesting order:** `AuthProvider > RouteGuard > Toaster + SidebarProvider > AppSidebar > SidebarInset > {children}`. The `<Toaster />` (from sonner) is already present in the protected layout — do NOT add a duplicate.
+- **Layout nesting order:** `Toaster + SidebarProvider > AppSidebar > SidebarInset > {children}`. The `<Toaster />` (from sonner) is already present in the layout — do NOT add a duplicate. No auth wrappers needed.
 
 ## Key Patterns
 

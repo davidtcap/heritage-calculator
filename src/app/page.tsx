@@ -62,16 +62,10 @@ export default function LandingPage() {
         </p>
         <div className="flex gap-4">
           <Link
-            href="/signup"
+            href="/dashboard"
             className="inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-primary px-2.5 text-sm font-medium text-primary-foreground transition-all h-9 gap-1.5 hover:bg-primary/80"
           >
-            Sign Up
-          </Link>
-          <Link
-            href="/login"
-            className="inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background px-2.5 text-sm font-medium transition-all h-9 gap-1.5 hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
-          >
-            Log In
+            Get Started
           </Link>
         </div>
       </header>
