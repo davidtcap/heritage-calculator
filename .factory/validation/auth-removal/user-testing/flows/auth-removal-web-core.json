@@ -1,0 +1,58 @@
+{
+  "groupId": "auth-removal-web-core",
+  "milestone": "auth-removal",
+  "surface": "Web Browser",
+  "assertions": [
+    {
+      "id": "VAL-NAV-001",
+      "status": "pass",
+      "reason": "Sidebar on /dashboard shows app branding ('Heritage Calculator') and links for Dashboard, Scenario Builder, and Comparison.",
+      "evidence": [
+        "auth-removal/auth-removal-web-core/VAL-NAV-001-dashboard-sidebar.png"
+      ]
+    },
+    {
+      "id": "VAL-CROSS-001",
+      "status": "pass",
+      "reason": "Completed first-visit flow: landing -> dashboard empty state -> scenario builder -> created/saved scenario with donor+recipient+strategy -> dashboard showed populated cards and charts; no console errors observed.",
+      "evidence": [
+        "auth-removal/auth-removal-web-core/VAL-CROSS-001-01-landing.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-001-02-dashboard-empty.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-001-03-scenario-builder-initial.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-001-04-recipient-form-open.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-001-05-builder-with-recipient.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-001-06-scenario-saved.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-001-07-dashboard-populated.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-001-console-errors.txt"
+      ]
+    },
+    {
+      "id": "VAL-CROSS-004",
+      "status": "pass",
+      "reason": "Dark mode remained active and visually consistent across landing, dashboard (including charts), scenario builder, and comparison pages.",
+      "evidence": [
+        "auth-removal/auth-removal-web-core/VAL-CROSS-004-landing-dark.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-004-dashboard-dark.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-004-scenario-builder-dark.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-004-comparison-dark.png"
+      ]
+    },
+    {
+      "id": "VAL-CROSS-005",
+      "status": "pass",
+      "reason": "After simulating tab close/reopen, saved scenario remained available and loadable; localStorage still contained scenario and active-scenario keys.",
+      "evidence": [
+        "auth-removal/auth-removal-web-core/VAL-CROSS-005-reopened-scenario-builder.png",
+        "auth-removal/auth-removal-web-core/VAL-CROSS-005-localStorage.json"
+      ]
+    }
+  ],
+  "toolsUsed": [
+    "agent-browser"
+  ],
+  "frictions": [
+    "Standard click on the theme toggle was blocked; used JavaScript click via eval as documented workaround.",
+    "agent-browser cannot close the last tab directly; simulated tab reopen by opening a new tab and navigating back to the app."
+  ],
+  "blockers": []
+}
