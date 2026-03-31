@@ -1,0 +1,21 @@
+{
+  "featureId": "fix-select-display",
+  "reviewedAt": "2026-03-31T20:59:20Z",
+  "commitId": "f941754bb831026f58256ff95cf9c1cb706ce3d3",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Implementation matches the feature intent: all three scenario-builder Select roots now provide `items` mappings so Select.Value renders human-readable labels. Donor filing status, recipient relationship, and recipient filing status each map raw values to capitalized labels, with existing option values and change handlers preserved.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The feature-worker skill mandates strict TDD for all UI changes, but this fix was a declarative `items` prop mapping change and the worker reasonably used interactive verification instead of adding tests. The procedure appears too rigid for display-only label mapping fixes.",
+      "evidence": "handoffs/2026-03-31T20-57-25-261Z__fix-select-display__b88eb16f-9908-4241-bbcc-9bdb5039c169.json shows `skillFeedback.followedProcedure: false` with deviation at `Phase 2: Write Tests First (TDD)` and suggested skill update for this case."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed transcript skeleton, handoff, and commit diff for fix-select-display. The code change correctly adds required Base UI Select `items` mappings in both scenario forms and satisfies expected behavior with no blocking or non-blocking code defects found."
+}
