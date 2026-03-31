@@ -180,6 +180,10 @@ export function RecipientForm({
                     }))
                   }
                 }}
+                items={[
+                  { value: "child", label: "Child" },
+                  { value: "grandchild", label: "Grandchild" },
+                ]}
               >
                 <SelectTrigger id="recipient-relationship" className="w-full">
                   <SelectValue placeholder="Select relationship" />
@@ -252,6 +256,10 @@ export function RecipientForm({
                     }))
                   }
                 }}
+                items={[
+                  { value: "single", label: "Single" },
+                  { value: "married", label: "Married" },
+                ]}
               >
                 <SelectTrigger id="recipient-filing-status" className="w-full">
                   <SelectValue placeholder="Select filing status" />

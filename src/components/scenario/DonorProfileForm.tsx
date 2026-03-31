@@ -140,6 +140,10 @@ export function DonorProfileForm({ donor, onChange, errors }: DonorProfileFormPr
                   })
                 }
               }}
+              items={[
+                { value: "single", label: "Single" },
+                { value: "married", label: "Married" },
+              ]}
             >
               <SelectTrigger id="donor-filing-status" className="w-full">
                 <SelectValue placeholder="Select filing status" />
