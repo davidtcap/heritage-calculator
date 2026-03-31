@@ -40,10 +40,9 @@ Testing surface, validation approach, and resource cost classification.
 - Navigate to the target URL, interact with elements, take screenshots as evidence.
 - For assertions requiring localStorage inspection: use browser console to read localStorage keys.
 - localStorage keys use `heritage-calculator-` prefix (see AGENTS.md for full list).
-- Auth-related keys: `heritage-calculator-users`, `heritage-calculator-session`.
+- Scenario keys: `heritage-calculator-scenarios`, `heritage-calculator-active-scenario`.
 - Theme key: `heritage-calculator-theme`.
-- For auth testing: create test users via the sign-up flow, then use those credentials for login tests.
-- For navigation testing: first establish an authenticated session (sign up or log in), then test sidebar navigation.
+- The app is fully open (no login/signup); test dashboard/scenario-builder/comparison pages directly.
 
 ### Evidence Collection
 - Save screenshots to the evidence directory provided in your prompt.
