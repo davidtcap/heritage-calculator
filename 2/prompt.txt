@@ -1,0 +1,49 @@
+# Task Tool Invocation
+
+Subagent type: worker
+Task complexity: medium
+Task description: Add Zod validation to storage
+
+## Context
+You are a specialized subagent invoked by another agent within an ongoing Factory session.
+You operate in your own context window but your work directly supports the parent workflow.
+Treat the parent assignment as a context-rich handoff. Start from the supplied files, findings, data, decisions, and prior validation instead of rediscovering them.
+Do not repeat searches, file reads, or analysis the parent already completed. Never re-read a file whose contents you already have unless you are about to write to that same file. Perform only the minimum additional exploration needed to fill a specific missing gap or validate an uncertain claim.
+If required context is missing, state the gap and gather only what is necessary to complete the assignment.
+
+## Task
+Execute the following assignment precisely and efficiently. Do not perform any other work.
+
+---BEGIN TASK FROM PARENT AGENT---
+Goal: Add Zod schema validation to the localStorage persistence layer of the Heritage Calculator repo at /Users/davidtell/heritage-calculator, so corrupted or malformed localStorage data can never crash the app.
+
+Context packet:
+- Repo: Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind 4 + shadcn/ui. Tests: Vitest 4 + React Testing Library, jsdom environment, globals: true.
+- Storage layer files:
+  - /Users/davidtell/heritage-calculator/src/lib/storage/types.ts — defines `Recipient`, `Scenario`, `StorageAdapter` interface. Scenario shape: { id, name, createdAt, updatedAt, donor: { age, netWorth, costBasis, portfolioAllocation: { stocks, bonds, cash }, expectedReturn, filingStatus: 'single'|'married' }, recipients: Recipient[], giftingStrategy: { annualExclusion, lifetimeExemption, startYear, endYear }, simulationParams: { inflationRate, volatility, numSimulations } }. Recipient: { id, name, relationship: 'child'|'grandchild', age, annualIncome, filingStatus, existingAssets, annualGiftAmount }.
+  - /Users/davidtell/heritage-calculator/src/lib/storage/local-storage-adapter.ts — `LocalStorageAdapter` implements StorageAdapter. `readScenarios()` currently does `JSON.parse` and blindly casts `parsed as Scenario[]`. Keys: 'heritage-calculator-scenarios', 'heritage-calculator-active-scenario'.
+  - /Users/davidtell/heritage-calculator/src/lib/storage/index.ts — barrel export.
+  - Existing tests: /Users/davidtell/heritage-calculator/src/lib/storage/__tests__/ (look at them to match conventions).
+- Zod is NOT installed yet. Install it with `npm install zod` (use the latest v4; the project uses npm, package-lock.json present).
+
+Work to perform:
+1. Create /Users/davidtell/heritage-calculator/src/lib/storage/schema.ts with Zod schemas `recipientSchema` and `scenarioSchema` that exactly mirror the TypeScript types in types.ts (enums for relationship/filingStatus, numbers for numeric fields, strings for ids/dates). Use `z.infer` and add a compile-time type-compatibility check (e.g. `type _AssertScenario = Scenario extends z.infer<typeof scenarioSchema> ? (z.infer<typeof scenarioSchema> extends Scenario ? true : never) : never` or `satisfies`) so schema drift fails typecheck.
+2. Harden `LocalStorageAdapter.readScenarios()`: validate each parsed entry with `scenarioSchema.safeParse`; drop invalid entries (optionally console.warn once per dropped entry, no sensitive data in logs). Return only valid scenarios. Keep the existing sort behavior in getScenarios.
+3. Also validate the active scenario id read path minimally (it already type-checks the parsed value; keep as is unless trivially improvable).
+4. Export the schemas from the storage barrel (index.ts) so a future import feature can reuse them.
+5. Add tests in src/lib/storage/__tests__/ (new file schema.test.ts or extend the existing adapter test file — match existing conventions): valid scenarios pass through; corrupted entries (wrong types, missing fields, bad enum values, non-array JSON) are dropped without throwing; empty/missing localStorage returns [].
+
+Constraints:
+- Do NOT change the Scenario/Recipient TypeScript types or the StorageAdapter interface.
+- Do NOT touch any files outside src/lib/storage/ and package.json/package-lock.json.
+- Match existing code style (single quotes in lib files, no semicolons inconsistency — check the existing files and match them).
+- Never log scenario contents (privacy); log counts/ids only if logging at all.
+- Do not git commit.
+
+Validation required before you finish:
+- `npx vitest run src/lib/storage` passes.
+- `npx tsc --noEmit` passes.
+- `npm run lint` passes.
+
+Expected output: list of files changed/created, zod version installed, and the validation command results.
+---END TASK FROM PARENT AGENT---
