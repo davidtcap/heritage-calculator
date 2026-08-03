@@ -54,7 +54,11 @@ export function WealthProjectionChart({
   const theme = getChartTheme(isDark)
 
   return (
-    <div className="h-[400px] w-full">
+    <div
+      className="h-[400px] w-full"
+      role="img"
+      aria-label="Line chart comparing projected estate value over time under the gift strategy versus the no-gift strategy"
+    >
       <ResponsiveLine
         data={chartData}
         theme={theme}

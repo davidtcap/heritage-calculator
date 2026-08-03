@@ -52,7 +52,11 @@ export function EstateTaxAreaChart({ data, isDark }: EstateTaxAreaChartProps) {
   const theme = getChartTheme(isDark)
 
   return (
-    <div className="h-[400px] w-full">
+    <div
+      className="h-[400px] w-full"
+      role="img"
+      aria-label="Area chart comparing cumulative estate tax over time under the gift strategy versus the no-gift strategy"
+    >
       <ResponsiveLine
         data={chartData}
         theme={theme}

@@ -28,7 +28,10 @@ export function ScenarioSelector({
 
   return (
     <div className="flex items-center gap-3">
-      <label className="text-sm font-medium text-muted-foreground whitespace-nowrap">
+      <label
+        htmlFor="active-scenario-select"
+        className="text-sm font-medium text-muted-foreground whitespace-nowrap"
+      >
         Active Scenario
       </label>
       <Select
@@ -39,7 +42,7 @@ export function ScenarioSelector({
           }
         }}
       >
-        <SelectTrigger className="w-[260px]">
+        <SelectTrigger id="active-scenario-select" className="w-[260px]">
           <SelectValue placeholder="Select a scenario">
             {activeScenarioName ?? 'Select a scenario'}
           </SelectValue>

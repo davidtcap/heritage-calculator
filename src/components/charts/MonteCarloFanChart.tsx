@@ -11,7 +11,7 @@ import {
   formatDollarFull,
 } from './chart-utils'
 import { ChartEmptyState } from './ChartEmptyState'
-import { Loader2 } from 'lucide-react'
+import { ChartSkeleton } from './ChartSkeleton'
 
 /** The series shape used by this chart (x is a string for point scale) */
 type McSeries = {
@@ -133,16 +133,9 @@ export function MonteCarloFanChart({
     [bandDataMap, isDark]
   )
 
-  // Show loading spinner
+  // Show loading skeleton
   if (isLoading) {
-    return (
-      <div className="flex h-[400px] w-full flex-col items-center justify-center gap-3">
-        <Loader2 className="size-8 animate-spin text-violet-500" />
-        <p className="text-sm text-muted-foreground">
-          Running Monte Carlo simulation…
-        </p>
-      </div>
-    )
+    return <ChartSkeleton label="Running Monte Carlo simulation" />
   }
 
   // Show empty state
@@ -160,7 +153,11 @@ export function MonteCarloFanChart({
     : 'auto'
 
   return (
-    <div className="h-[400px] w-full">
+    <div
+      className="h-[400px] w-full"
+      role="img"
+      aria-label="Monte Carlo fan chart showing the median projected portfolio value with p10-p90 and p25-p75 confidence bands over time"
+    >
       <ResponsiveLine<McSeries>
         data={chartData}
         theme={theme}

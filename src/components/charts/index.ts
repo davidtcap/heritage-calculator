@@ -5,6 +5,7 @@ export { TaxBracketBarChart } from './TaxBracketBarChart'
 export type { TaxBracketData } from './TaxBracketBarChart'
 export { MonteCarloFanChart } from './MonteCarloFanChart'
 export { ChartEmptyState } from './ChartEmptyState'
+export { ChartSkeleton } from './ChartSkeleton'
 export {
   getChartTheme,
   formatDollarScale,
