@@ -3,6 +3,8 @@
 import { useMemo, useEffect, useCallback, useState } from 'react'
 import type { Scenario } from '@/lib/storage/types'
 import type { YearPercentiles } from '@/lib/engine/types'
+import { runMonteCarloSimulationAsync } from '@/lib/engine/montecarlo-client'
+import { runMonteCarloSimulation } from '@/lib/engine/montecarlo'
 import {
   ScenarioSelector,
   DashboardCards,
@@ -11,7 +13,8 @@ import {
   computeDashboardMetrics,
   computeDashboardMetricsAtYear,
   computeDashboardChartData,
-  computeMonteCarloChartData,
+  buildMonteCarloParams,
+  buildMonteCarloChartData,
 } from '@/components/dashboard'
 import type { DashboardMetrics } from '@/components/dashboard'
 import type { DashboardChartData } from '@/components/dashboard'
@@ -109,7 +112,9 @@ export default function DashboardPage() {
     }
   }, [chartData, selectedYearIndex])
 
-  // Monte Carlo simulation state — runs asynchronously to show loading spinner
+  // Monte Carlo simulation state — runs asynchronously in a Web Worker
+  // (falls back to the synchronous engine when Workers are unavailable)
+  // so the dashboard UI stays responsive during 1000+ simulation runs.
   const [mcPercentiles, setMcPercentiles] = useState<YearPercentiles[] | null>(null)
   const [mcStartYear, setMcStartYear] = useState<number>(new Date().getFullYear())
   const [mcLoading, setMcLoading] = useState(false)
@@ -121,24 +126,39 @@ export default function DashboardPage() {
       return
     }
 
+    let cancelled = false
     setMcLoading(true)
     setMcPercentiles(null)
 
-    // Use setTimeout to let the loading spinner render before blocking computation
-    const timer = setTimeout(() => {
-      try {
-        const mcData = computeMonteCarloChartData(activeScenario)
+    const params = buildMonteCarloParams(activeScenario)
+
+    runMonteCarloSimulationAsync(params)
+      .then((result) => {
+        if (cancelled) return
+        const mcData = buildMonteCarloChartData(activeScenario, result)
         setMcPercentiles(mcData.percentiles)
         setMcStartYear(mcData.startYear)
-      } catch {
-        // If simulation fails, just show empty state
-        setMcPercentiles(null)
-      } finally {
-        setMcLoading(false)
-      }
-    }, 50)
+      })
+      .catch(() => {
+        if (cancelled) return
+        // Fallback: run the synchronous engine on the main thread so the
+        // chart still renders even if the Worker path fails.
+        try {
+          const fallbackResult = runMonteCarloSimulation(params)
+          const mcData = buildMonteCarloChartData(activeScenario, fallbackResult)
+          setMcPercentiles(mcData.percentiles)
+          setMcStartYear(mcData.startYear)
+        } catch {
+          setMcPercentiles(null)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setMcLoading(false)
+      })
 
-    return () => clearTimeout(timer)
+    return () => {
+      cancelled = true
+    }
   }, [activeScenario])
 
   // Filter Monte Carlo percentiles up to selected year

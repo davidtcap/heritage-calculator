@@ -8,7 +8,7 @@
  */
 
 import type { Scenario } from '@/lib/storage/types'
-import type { ProjectionYearData, MonteCarloParams, YearPercentiles } from '@/lib/engine/types'
+import type { ProjectionYearData, MonteCarloParams, MonteCarloResult, YearPercentiles } from '@/lib/engine/types'
 import type { EstateTaxYearData } from '@/components/charts/EstateTaxAreaChart'
 import type { TaxBracketData } from '@/components/charts/TaxBracketBarChart'
 import { projectWealth } from '@/lib/engine/projection'
@@ -191,14 +191,13 @@ const DEFAULT_ASSET_RETURNS = {
 }
 
 /**
- * Compute Monte Carlo simulation data from a scenario.
+ * Build Monte Carlo simulation parameters from a scenario.
  *
- * Returns percentile data for the fan chart. The computation is synchronous
- * but fast enough for 1000 simulations × 30 years (< 2s).
+ * Pure synchronous helper — does not run the simulation itself.
  */
-export function computeMonteCarloChartData(
+export function buildMonteCarloParams(
   scenario: Scenario
-): MonteCarloChartData {
+): MonteCarloParams {
   const { donor, recipients, giftingStrategy, simulationParams } = scenario
   const years = giftingStrategy.endYear - giftingStrategy.startYear + 1
   const projectionYears = Math.max(years, 1)
@@ -236,7 +235,7 @@ export function computeMonteCarloChartData(
     0
   )
 
-  const params: MonteCarloParams = {
+  return {
     initialPortfolioValue: donor.netWorth,
     allocation,
     expectedReturns,
@@ -246,11 +245,35 @@ export function computeMonteCarloChartData(
     years: projectionYears,
     numSimulations: simulationParams.numSimulations,
   }
+}
 
-  const result = runMonteCarloSimulation(params)
-
+/**
+ * Build chart-ready data from a simulation result.
+ *
+ * Pure synchronous data-shaping helper — pairs the percentile data with
+ * the chart's start year.
+ */
+export function buildMonteCarloChartData(
+  scenario: Scenario,
+  result: MonteCarloResult
+): MonteCarloChartData {
   return {
     percentiles: result.percentiles,
     startYear: new Date().getFullYear(),
   }
+}
+
+/**
+ * Compute Monte Carlo simulation data from a scenario.
+ *
+ * Synchronous convenience wrapper kept for backward compatibility. Runs the
+ * simulation on the main thread. Prefer `runMonteCarloSimulationAsync` +
+ * `buildMonteCarloChartData` for the dashboard to keep the UI responsive.
+ */
+export function computeMonteCarloChartData(
+  scenario: Scenario
+): MonteCarloChartData {
+  const params = buildMonteCarloParams(scenario)
+  const result = runMonteCarloSimulation(params)
+  return buildMonteCarloChartData(scenario, result)
 }
