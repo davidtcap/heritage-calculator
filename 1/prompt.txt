@@ -1,0 +1,41 @@
+# Task Tool Invocation
+
+Subagent type: worker
+Task complexity: medium
+Task description: Add GitHub Actions CI pipeline
+
+## Context
+You are a specialized subagent invoked by another agent within an ongoing Factory session.
+You operate in your own context window but your work directly supports the parent workflow.
+Treat the parent assignment as a context-rich handoff. Start from the supplied files, findings, data, decisions, and prior validation instead of rediscovering them.
+Do not repeat searches, file reads, or analysis the parent already completed. Never re-read a file whose contents you already have unless you are about to write to that same file. Perform only the minimum additional exploration needed to fill a specific missing gap or validate an uncertain claim.
+If required context is missing, state the gap and gather only what is necessary to complete the assignment.
+
+## Task
+Execute the following assignment precisely and efficiently. Do not perform any other work.
+
+---BEGIN TASK FROM PARENT AGENT---
+Goal: Add a CI/CD pipeline to the Heritage Calculator repo at /Users/davidtell/heritage-calculator via GitHub Actions.
+
+Context packet:
+- Next.js 16 + TypeScript repo, npm (package-lock.json present, so use `npm ci`).
+- package.json scripts: `dev`, `build` (next build), `start`, `lint` (eslint), `test` (vitest run).
+- TypeScript check: `npx tsc --noEmit` (tsconfig.json present; note next build also runs type checking, but a standalone tsc job fails faster).
+- Default branch: main.
+
+Work to perform:
+1. Create /Users/davidtell/heritage-calculator/.github/workflows/ci.yml with:
+   - Trigger: push to main and pull_request to main.
+   - Concurrency group that cancels in-progress runs for the same ref.
+   - A single `ci` job (or split jobs if cleaner) on ubuntu-latest with Node 22 (repo is built/tested locally on modern Node; package.json has no engines field) and npm cache enabled via actions/setup-node.
+   - Steps: checkout → setup-node (node 22, cache: npm) → npm ci → lint (npm run lint) → typecheck (npx tsc --noEmit) → test (npm test) → build (npm run build).
+   - Reasonable timeout-minutes (e.g. 15).
+2. That's it — no deployment, no secrets, no extra files.
+
+Constraints:
+- Use current action majors (actions/checkout@v4, actions/setup-node@v4).
+- Do not modify any other repo files. Do not git commit.
+- Validate the YAML parses (e.g. `python3 -c "import yaml,sys; yaml.safe_load(open('.github/workflows/ci.yml'))"` if pyyaml is available, otherwise node -e with a YAML parser if present; if no parser is available, carefully re-read the file).
+
+Expected output: the file path created and a short summary of the pipeline stages.
+---END TASK FROM PARENT AGENT---
