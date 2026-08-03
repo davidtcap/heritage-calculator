@@ -1,0 +1,53 @@
+# Task Tool Invocation
+
+Subagent type: worker
+Task complexity: medium
+Task description: Move Monte Carlo to Web Worker
+
+## Context
+You are a specialized subagent invoked by another agent within an ongoing Factory session.
+You operate in your own context window but your work directly supports the parent workflow.
+Treat the parent assignment as a context-rich handoff. Start from the supplied files, findings, data, decisions, and prior validation instead of rediscovering them.
+Do not repeat searches, file reads, or analysis the parent already completed. Never re-read a file whose contents you already have unless you are about to write to that same file. Perform only the minimum additional exploration needed to fill a specific missing gap or validate an uncertain claim.
+If required context is missing, state the gap and gather only what is necessary to complete the assignment.
+
+## Task
+Execute the following assignment precisely and efficiently. Do not perform any other work.
+
+---BEGIN TASK FROM PARENT AGENT---
+Goal: Move the Monte Carlo simulation in the Heritage Calculator repo (/Users/davidtell/heritage-calculator) off the main thread into a Web Worker, so the dashboard UI stays responsive during 1000+ simulation runs.
+
+Context packet:
+- Repo: Next.js 16.2 (App Router, Turbopack) + TypeScript + React 19. Tests: Vitest 4 + RTL, jsdom, globals: true.
+- Engine (pure TS, keep untouched in behavior): /Users/davidtell/heritage-calculator/src/lib/engine/montecarlo.ts exports `runMonteCarloSimulation(params: MonteCarloParams): MonteCarloResult`. Types in src/lib/engine/types.ts (MonteCarloParams, MonteCarloResult, YearPercentiles). Engine tests: src/lib/engine/__tests__/montecarlo.test.ts (must keep passing unmodified).
+- Current consumption:
+  - /Users/davidtell/heritage-calculator/src/components/dashboard/dashboard-chart-data.ts — `computeMonteCarloChartData(scenario)` calls runMonteCarloSimulation synchronously (around line 199-260) and returns MonteCarloChartData (defined at top of that file).
+  - /Users/davidtell/heritage-calculator/src/app/(protected)/dashboard/page.tsx — calls `computeMonteCarloChartData(activeScenario)` inside a useMemo around line 130, then renders `<MonteCarloFanChart ... />` around line 261.
+- Next.js/Turbopack supports `new Worker(new URL('./montecarlo.worker.ts', import.meta.url), { type: 'module' })`.
+
+Work to perform:
+1. Create src/lib/engine/montecarlo.worker.ts: a module Web Worker that listens for `{ id, params }` messages, runs runMonteCarloSimulation, and posts back `{ id, result }` or `{ id, error }`. Keep it dependency-light (import only from ./montecarlo and ./types).
+2. Create a small client wrapper, e.g. src/lib/engine/montecarlo-client.ts, exporting an async function like `runMonteCarloSimulationAsync(params): Promise<MonteCarloResult>` that spins up (or reuses a module-level) Worker, correlates by id, and rejects on error/timeout. Guard for non-browser environments (typeof Worker === 'undefined') by falling back to the synchronous engine — this keeps jsdom tests working without mocking Worker.
+3. Refactor the dashboard to consume it asynchronously:
+   - Convert `computeMonteCarloChartData` usage: keep the pure data-shaping part synchronous (split into `buildMonteCarloChartData(scenario, result)` if helpful), but obtain the MonteCarloResult via the async client.
+   - In src/app/(protected)/dashboard/page.tsx, replace the synchronous useMemo with useState + useEffect: while the simulation is running, render a loading placeholder where the fan chart goes (a simple div with the same height class as the chart and an accessible loading label, e.g. role="status" aria-label="Running Monte Carlo simulation"); on completion render MonteCarloFanChart; on failure, fall back to running the sync engine or show a non-blocking error state. Cancel/ignore stale runs when the scenario changes (e.g. via a cancelled flag or AbortController-like guard).
+   - Keep all other dashboard behavior identical.
+4. Tests:
+   - Add a unit test for the worker client fallback path (no Worker in jsdom → resolves via sync engine) in src/lib/engine/__tests__/.
+   - Update existing dashboard tests that break due to the async behavior — look at src/app/__tests__/ and src/components/dashboard/__tests__/ for anything rendering the dashboard page or computeMonteCarloChartData. Prefer awaiting the chart with findBy*/waitFor over mocking internals. Keep test conventions consistent with the repo.
+
+Constraints:
+- Do NOT modify src/lib/engine/montecarlo.ts or its existing tests.
+- Do NOT git commit.
+- Match repo code style.
+- Keep the public API of dashboard-chart-data.ts backward compatible where practical (computeDashboardChartData must stay exported; computeMonteCarloChartData may change signature if needed — update its tests accordingly).
+- No new npm dependencies.
+
+Validation required before you finish (run ONLY these, not the whole suite):
+- `npx vitest run src/lib/engine src/components/dashboard src/app` passes.
+- `npx tsc --noEmit` passes.
+- `npm run lint` passes.
+- `npm run build` passes (verifies Turbopack can compile the worker).
+
+Expected output: list of files changed/created, how the async flow works (2-3 sentences), and validation results.
+---END TASK FROM PARENT AGENT---
