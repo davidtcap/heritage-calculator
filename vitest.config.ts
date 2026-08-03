@@ -8,6 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
+    // Base UI dialogs + user-event can exceed the 5s default when the full
+    // suite runs many jsdom workers in parallel
+    testTimeout: 15000,
   },
   resolve: {
     alias: {

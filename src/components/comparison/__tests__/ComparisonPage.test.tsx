@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import type { Scenario } from '@/lib/storage/types'
 
 // Mock Nivo chart to avoid SVG rendering complexity in JSDOM
@@ -70,12 +70,21 @@ function makeScenario(overrides: Partial<Scenario> = {}): Scenario {
 async function renderComparisonPage() {
   vi.resetModules()
   const { default: ComparisonPage } = await import('@/app/(protected)/comparison/page')
-  return render(<ComparisonPage />)
+  const utils = render(<ComparisonPage />)
+  // Flush pending effects (store sync, slider layout) so assertions see settled DOM
+  await act(async () => {})
+  return utils
 }
 
 describe('ComparisonPage', () => {
   beforeEach(() => {
     localStorage.clear()
+  })
+
+  afterEach(() => {
+    // Guarantee previous renders unmount even if auto-cleanup is bypassed,
+    // so stale store subscribers can't re-render into the next test's DOM
+    cleanup()
   })
 
   it('shows empty state when no scenarios exist', async () => {
