@@ -1,3 +1,4 @@
+import { scenarioSchema } from './schema'
 import type { Scenario, StorageAdapter } from './types'
 
 const SCENARIOS_KEY = 'heritage-calculator-scenarios'
@@ -70,7 +71,25 @@ export class LocalStorageAdapter implements StorageAdapter {
       if (raw === null) return []
       const parsed: unknown = JSON.parse(raw)
       if (!Array.isArray(parsed)) return []
-      return parsed as Scenario[]
+
+      const valid: Scenario[] = []
+      for (const entry of parsed) {
+        const result = scenarioSchema.safeParse(entry)
+        if (result.success) {
+          valid.push(result.data as Scenario)
+        } else {
+          // Log only a sanitized identifier (never scenario contents) so
+          // corrupted data is observable without leaking private data.
+          const entryId =
+            typeof entry === 'object' && entry !== null && 'id' in entry
+              ? String((entry as { id: unknown }).id)
+              : '<no-id>'
+          console.warn(
+            `[heritage-calculator] Dropped invalid scenario from storage (id: ${entryId})`
+          )
+        }
+      }
+      return valid
     } catch {
       return []
     }

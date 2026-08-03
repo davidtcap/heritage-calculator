@@ -14,9 +14,21 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog"
-import { SaveIcon, FolderOpenIcon, Trash2Icon, FileIcon, FilePlusIcon } from "lucide-react"
+import {
+  SaveIcon,
+  FolderOpenIcon,
+  Trash2Icon,
+  FileIcon,
+  FilePlusIcon,
+  DownloadIcon,
+  UploadIcon,
+} from "lucide-react"
 import { toast } from "sonner"
-import { LocalStorageAdapter } from "@/lib/storage"
+import {
+  LocalStorageAdapter,
+  serializeScenarios,
+  parseScenariosImport,
+} from "@/lib/storage"
 import type { Scenario, Recipient } from "@/lib/storage/types"
 import type { DonorProfile } from "./DonorProfileForm"
 import type { GiftingStrategy } from "./GiftingStrategyForm"
@@ -51,6 +63,7 @@ export function ScenarioManager({
   const [scenarios, setScenarios] = React.useState<Scenario[]>([])
   const [scenarioName, setScenarioName] = React.useState("")
   const [deleteTarget, setDeleteTarget] = React.useState<Scenario | null>(null)
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   // Load scenarios on mount and when they change
   const refreshScenarios = React.useCallback(() => {
@@ -153,6 +166,64 @@ export function ScenarioManager({
     toast.success("Scenario deleted")
   }
 
+  const handleExport = () => {
+    const all = adapter.getScenarios()
+    if (all.length === 0) {
+      toast.error("No scenarios to export")
+      return
+    }
+    const json = serializeScenarios(all)
+    const blob = new Blob([json], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    const stamp = new Date().toISOString().slice(0, 10)
+    link.href = url
+    link.download = `heritage-scenarios-${stamp}.json`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    toast.success(
+      `Exported ${all.length} scenario${all.length !== 1 ? "s" : ""}`
+    )
+  }
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handleImportFile = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0]
+    // Reset so selecting the same file again re-triggers change
+    event.target.value = ""
+    if (!file) return
+
+    try {
+      const text = await file.text()
+      const { scenarios: imported, skipped } = parseScenariosImport(text)
+      const now = new Date().toISOString()
+      // Assign fresh ids so imports never overwrite existing scenarios
+      for (const scenario of imported) {
+        adapter.saveScenario({
+          ...scenario,
+          id: crypto.randomUUID(),
+          updatedAt: now,
+        })
+      }
+      refreshScenarios()
+      toast.success(
+        `Imported ${imported.length} scenario${imported.length !== 1 ? "s" : ""}` +
+          (skipped > 0 ? ` (${skipped} skipped)` : "")
+      )
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to import scenarios"
+      )
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -188,7 +259,32 @@ export function ScenarioManager({
 
         {/* Saved Scenarios List */}
         <div className="space-y-2">
-          <Label className="text-base font-medium">Saved Scenarios</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label className="text-base font-medium">Saved Scenarios</Label>
+            <div className="flex shrink-0 gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExport}
+                disabled={scenarios.length === 0}
+              >
+                <DownloadIcon data-icon="inline-start" />
+                Export
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleImportClick}>
+                <UploadIcon data-icon="inline-start" />
+                Import
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                aria-label="Import scenarios from JSON file"
+                onChange={handleImportFile}
+              />
+            </div>
+          </div>
           {scenarios.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center">
               <FileIcon className="mb-2 size-8 text-muted-foreground" />
