@@ -1,0 +1,54 @@
+{
+  "cli_version": "0.9.0",
+  "checkpoint_id": "01KZ4Z3BG15FT0NZY3C4BKDZX7",
+  "session_id": "7e684236-5e7d-4e86-aa33-9c30cd36894b",
+  "strategy": "manual-commit",
+  "created_at": "2026-08-03T23:24:48.805959Z",
+  "branch": "main",
+  "checkpoints_count": 6,
+  "files_touched": [
+    "src/lib/engine/montecarlo-client.ts",
+    "src/app/(protected)/dashboard/page.tsx",
+    "src/lib/engine/__tests__/montecarlo-client.worker.test.ts"
+  ],
+  "agent": "Factory AI Droid",
+  "model": "auto",
+  "turn_id": "f310207fb53b",
+  "checkpoint_transcript_start": 270,
+  "transcript_lines_at_start": 270,
+  "compact_transcript_start": 150,
+  "token_usage": {
+    "input_tokens": 0,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 0,
+    "output_tokens": 0,
+    "api_call_count": 0
+  },
+  "session_metrics": {
+    "turn_count": 9
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-08-03T23:24:48.687254Z",
+    "agent_lines": 215,
+    "agent_removed": 21,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 215,
+    "total_lines_changed": 236,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 90,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0,
+      "user_added_per_file": {
+        ".factory/settings.json": 90
+      }
+    }
+  ]
+}
