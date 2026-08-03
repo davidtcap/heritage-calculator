@@ -23,6 +23,9 @@ const DEFAULT_TIMEOUT_MS = 30_000
 /** Module-level Worker singleton (created lazily in browser environments). */
 let worker: Worker | null = null
 
+/** True once we've warned about a failed worker construction (warn once). */
+let warnedConstructionFailure = false
+
 /** Monotonic request id counter. */
 let nextId = 0
 
@@ -36,20 +39,48 @@ const pending = new Map<
   }
 >()
 
+/** Reject and clear every pending request with the given error. */
+function rejectAllPending(error: Error): void {
+  for (const [id, handler] of pending) {
+    clearTimeout(handler.timer)
+    pending.delete(id)
+    handler.reject(error)
+  }
+}
+
 /**
  * Lazily create and wire up the module-level Worker.
- * Returns null if Workers are unavailable.
+ *
+ * Returns null in two distinct cases:
+ *   1. No `Worker` global (SSR / jsdom) — expected, silent.
+ *   2. `Worker` exists but construction throws (e.g. a browser without
+ *      module-worker support, or a bundling/deploy issue) — unexpected,
+ *      so we warn loudly (once) before falling back.
  */
 function getWorker(): Worker | null {
   if (worker) return worker
   if (typeof Worker === 'undefined') return null
 
-  worker = new Worker(
-    new URL('./montecarlo.worker.ts', import.meta.url),
-    { type: 'module' }
-  )
+  let created: Worker
+  try {
+    created = new Worker(
+      new URL('./montecarlo.worker.ts', import.meta.url),
+      { type: 'module' }
+    )
+  } catch (err) {
+    if (!warnedConstructionFailure) {
+      warnedConstructionFailure = true
+      console.warn(
+        '[heritage-calculator] Monte Carlo Web Worker unavailable; ' +
+          'falling back to synchronous simulation on the main thread. ' +
+          'The UI may briefly freeze during large simulations.',
+        err instanceof Error ? err.message : String(err)
+      )
+    }
+    return null
+  }
 
-  worker.onmessage = (event: MessageEvent<MonteCarloWorkerResponse>) => {
+  created.onmessage = (event: MessageEvent<MonteCarloWorkerResponse>) => {
     const { id } = event.data
     const handler = pending.get(id)
     if (!handler) return
@@ -64,17 +95,23 @@ function getWorker(): Worker | null {
     }
   }
 
-  worker.onerror = (event) => {
-    // Reject all pending requests — the worker is in an unknown state
-    for (const [id, handler] of pending) {
-      clearTimeout(handler.timer)
-      pending.delete(id)
-      handler.reject(
-        new Error(event.message || 'Monte Carlo worker error')
-      )
+  created.onerror = (event) => {
+    // The worker crashed and is in an unknown state. Reject in-flight work
+    // and discard the singleton so the next call recreates a fresh worker
+    // instead of reusing a dead one.
+    const message =
+      (event as ErrorEvent).message || 'Monte Carlo worker crashed'
+    console.warn(`[heritage-calculator] ${message}; recreating worker on next run.`)
+    rejectAllPending(new Error(message))
+    try {
+      created.terminate()
+    } catch {
+      // ignore
     }
+    if (worker === created) worker = null
   }
 
+  worker = created
   return worker
 }
 
@@ -128,9 +165,5 @@ export function terminateMonteCarloWorker(): void {
     worker.terminate()
     worker = null
   }
-  for (const [, handler] of pending) {
-    clearTimeout(handler.timer)
-    handler.reject(new Error('Monte Carlo worker terminated'))
-  }
-  pending.clear()
+  rejectAllPending(new Error('Monte Carlo worker terminated'))
 }

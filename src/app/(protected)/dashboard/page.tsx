@@ -139,10 +139,15 @@ export default function DashboardPage() {
         setMcPercentiles(mcData.percentiles)
         setMcStartYear(mcData.startYear)
       })
-      .catch(() => {
+      .catch((err) => {
         if (cancelled) return
         // Fallback: run the synchronous engine on the main thread so the
-        // chart still renders even if the Worker path fails.
+        // chart still renders even if the Worker path fails. Log loudly so a
+        // real runtime worker failure is not masked by the silent fallback.
+        console.warn(
+          '[heritage-calculator] Monte Carlo worker run failed; using synchronous fallback.',
+          err instanceof Error ? err.message : String(err)
+        )
         try {
           const fallbackResult = runMonteCarloSimulation(params)
           const mcData = buildMonteCarloChartData(activeScenario, fallbackResult)
